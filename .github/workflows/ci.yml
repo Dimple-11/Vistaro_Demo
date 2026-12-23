@@ -1,0 +1,69 @@
+name: Vistaro CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: vistaro
+          POSTGRES_USER: vistaro_admin
+          POSTGRES_PASSWORD: vistaro_admin_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vistaro_admin -d vistaro"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+      - name: Initialize DB roles and run migrations
+        env:
+          DATABASE_ADMIN_URL: postgresql+psycopg://vistaro_admin:vistaro_admin_pass@localhost:5432/vistaro
+          DATABASE_URL: postgresql+psycopg://vistaro_app:vistaro_app_pass@localhost:5432/vistaro
+        run: |
+          PGPASSWORD=vistaro_admin_pass psql -h localhost -U vistaro_admin -d vistaro -f backend/scripts/init_db.sql
+          cd backend && alembic upgrade head
+      - name: Run pytest
+        env:
+          DEMO_MODE: "true"
+          SECRET_KEY: "ci-test-secret-key"
+          DATABASE_ADMIN_URL: postgresql+psycopg://vistaro_admin:vistaro_admin_pass@localhost:5432/vistaro
+          DATABASE_URL: postgresql+psycopg://vistaro_app:vistaro_app_pass@localhost:5432/vistaro
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          cd backend && pytest -v
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & test frontend
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          npm test -- --run

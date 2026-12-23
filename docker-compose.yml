@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: vistaro-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vistaro}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-vistaro_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-vistaro_admin_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - vistaro_pgdata:/var/lib/postgresql/data
+      - ./backend/scripts/init_db.sql:/docker-entrypoint-initdb.d/01_init_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-vistaro_admin} -d ${POSTGRES_DB:-vistaro}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: vistaro-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: vistaro-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vistaro-backend
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_APP_USER:-vistaro_app}:${POSTGRES_APP_PASSWORD:-vistaro_app_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:-vistaro_admin}:${POSTGRES_ADMIN_PASSWORD:-vistaro_admin_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./backend:/app
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vistaro-worker
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_APP_USER:-vistaro_app}:${POSTGRES_APP_PASSWORD:-vistaro_app_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:-vistaro_admin}:${POSTGRES_ADMIN_PASSWORD:-vistaro_admin_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vistaro-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  vistaro_pgdata:
