@@ -4,9 +4,16 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.auth import limiter, router as auth_router
+from app.api.dream import router as dream_router
+from app.api.engagement import router as engagement_router
+from app.api.leads import router as leads_router
+from app.api.lens import router as lens_router
 from app.api.memory import router as memory_router
+from app.api.ops import router as ops_router
 from app.api.orbit import router as orbit_router
+from app.api.pilot import router as pilot_router
 from app.api.sentinel import router as sentinel_router
+from app.api.store import router as store_router
 from app.api.workspaces import router as workspaces_router
 from app.core.config import settings
 from app.core.products import PRODUCTS, TAGLINE
@@ -46,3 +53,10 @@ app.include_router(workspaces_router, prefix="/api")
 app.include_router(sentinel_router, prefix="/api")
 app.include_router(memory_router, prefix="/api")
 app.include_router(orbit_router, prefix="/api")
+app.include_router(lens_router, prefix="/api")
+app.include_router(dream_router, prefix="/api")
+app.include_router(leads_router, prefix="/api")
+app.include_router(store_router, prefix="/api")
+app.include_router(engagement_router, prefix="/api")
+app.include_router(ops_router, prefix="/api")
+app.include_router(pilot_router, prefix="/api")

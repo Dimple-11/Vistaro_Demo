@@ -33,6 +33,26 @@ from app.models.core_engine import (
     VisibilityPrompt,
     VisibilityRun,
 )
+from app.models.p1 import (
+    Comment,
+    Competitor,
+    CompetitorSnapshot,
+    Experiment,
+    ExperimentVariant,
+    FaqEntry,
+    Forecast,
+    InventoryMovement,
+    Invoice,
+    Message,
+    MessageThread,
+    Order,
+    OrderItem,
+    Product,
+    Reminder,
+    SocialMetric,
+    SupportConversation,
+    WeeklySummary,
+)
 
 __all__ = [
     "Base",

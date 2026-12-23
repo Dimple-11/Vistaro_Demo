@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "../../components/Layout";
 import { getProduct, PRODUCTS } from "../../config/products";
@@ -26,8 +26,32 @@ export function OrbitDashboardPage() {
   const [plannedTasks, setPlannedTasks] = useState<PlannedTask[]>([]);
   const [planStatus, setPlanStatus] = useState("");
   const [planning, setPlanning] = useState(false);
+  const [goals, setGoals] = useState<Array<{ id: string; title: string; target_value: number; status: string }>>([]);
+  const [searchQ, setSearchQ] = useState("");
+  const [searchRes, setSearchRes] = useState<{ goals: Array<{ id: string; title: string }>; leads: Array<{ id: string; name: string }>; content: Array<{ id: string; title: string }> } | null>(null);
 
   const canWriteGoals = currentWorkspace?.role === "owner" || currentWorkspace?.role === "editor";
+
+  const loadGoals = async () => {
+    try {
+      setGoals(await apiFetch("/api/orbit/goals"));
+    } catch {
+      // ignore initial error when unauthenticated
+    }
+  };
+
+  useEffect(() => {
+    loadGoals();
+  }, [currentWorkspace?.id]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQ.trim()) return;
+    const data = await apiFetch<{ goals: Array<{ id: string; title: string }>; leads: Array<{ id: string; name: string }>; content: Array<{ id: string; title: string }> }>(
+      `/api/orbit/search?q=${encodeURIComponent(searchQ.trim())}`
+    );
+    setSearchRes(data);
+  };
 
   const handleGeneratePlan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +90,7 @@ export function OrbitDashboardPage() {
       });
       setPlanStatus("Plan accepted and saved to Orbit.");
       setPlannedTasks([]);
+      await loadGoals();
     } catch (err) {
       setPlanStatus(err instanceof Error ? err.message : "Could not save plan");
     }
@@ -184,6 +209,39 @@ export function OrbitDashboardPage() {
             )}
           </section>
         )}
+
+        {/* Search & Active Goals */}
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <input
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              placeholder="Search goals, content, leads, memory..."
+              className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+            />
+            <button type="submit" className="rounded-lg bg-[#1E3A5F] text-white px-4 py-2 text-sm font-medium">Search</button>
+          </form>
+          {searchRes && (
+            <div className="text-xs text-slate-600 dark:text-slate-400">
+              Matches — Goals: {searchRes.goals.length} · Leads: {searchRes.leads.length} · Content: {searchRes.content.length}
+            </div>
+          )}
+          {goals.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <h3 className="text-sm font-bold">Active Goals</h3>
+              {goals.map((g) => (
+                <Link
+                  key={g.id}
+                  to={`/app/orbit/goals/${g.id}`}
+                  className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                >
+                  <span className="text-sm font-medium">{g.title}</span>
+                  <span className="text-xs text-slate-500 capitalize">{g.status} →</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Product Ecosystem Grid */}
         <section>

@@ -7,10 +7,18 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { SignupPage } from "./features/auth/SignupPage";
 import { OnboardingPage } from "./features/onboarding/OnboardingPage";
 import { OrbitDashboardPage } from "./features/orbit/OrbitDashboardPage";
+import { GoalDetailPage } from "./features/orbit/GoalDetailPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { SentinelPage } from "./features/sentinel/SentinelPage";
 import { MemoryPage } from "./features/memory/MemoryPage";
-import { ProductOverviewPage } from "./features/products/ProductOverviewPage";
+import { LensPage } from "./features/lens/LensPage";
+import { DreamPage } from "./features/dream/DreamPage";
+import { LeadMasterPage } from "./features/leads/LeadMasterPage";
+import { PublicLeadFormPage } from "./features/leads/PublicLeadFormPage";
+import { StoreManagerPage } from "./features/store/StoreManagerPage";
+import { EngagementPage } from "./features/engagement/EngagementPage";
+import { LandingPage } from "./features/landing/LandingPage";
+import { PilotMetricsPage } from "./features/pilot/PilotMetricsPage";
 
 const queryClient = new QueryClient();
 
@@ -30,8 +38,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/lead-form/:workspaceSlug" element={<PublicLeadFormPage />} />
       <Route
         path="/onboarding"
         element={
@@ -49,10 +59,18 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/app/orbit/goals/:goalId"
+        element={
+          <ProtectedRoute>
+            <GoalDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/app/lens"
         element={
           <ProtectedRoute>
-            <ProductOverviewPage productKey="lens" />
+            <LensPage />
           </ProtectedRoute>
         }
       />
@@ -60,7 +78,7 @@ export function AppRoutes() {
         path="/app/dream"
         element={
           <ProtectedRoute>
-            <ProductOverviewPage productKey="dream" />
+            <DreamPage />
           </ProtectedRoute>
         }
       />
@@ -68,7 +86,7 @@ export function AppRoutes() {
         path="/app/leads"
         element={
           <ProtectedRoute>
-            <ProductOverviewPage productKey="lead_master" />
+            <LeadMasterPage />
           </ProtectedRoute>
         }
       />
@@ -76,7 +94,7 @@ export function AppRoutes() {
         path="/app/store"
         element={
           <ProtectedRoute>
-            <ProductOverviewPage productKey="store_manager" />
+            <StoreManagerPage />
           </ProtectedRoute>
         }
       />
@@ -84,7 +102,7 @@ export function AppRoutes() {
         path="/app/engagement"
         element={
           <ProtectedRoute>
-            <ProductOverviewPage productKey="engagement" />
+            <EngagementPage />
           </ProtectedRoute>
         }
       />
@@ -101,6 +119,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <MemoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/app/pilot"
+        element={
+          <ProtectedRoute>
+            <PilotMetricsPage />
           </ProtectedRoute>
         }
       />

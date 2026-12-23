@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Settings,
   Database,
+  TrendingUp,
   Menu,
   X,
   Sun,
@@ -148,6 +149,20 @@ export function Layout({
             >
               <Database className="h-4 w-4 shrink-0" />
               <span>Business Memory</span>
+            </NavLink>
+            <NavLink
+              to="/app/pilot"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                }`
+              }
+            >
+              <TrendingUp className="h-4 w-4 shrink-0" />
+              <span>Pilot Metrics</span>
             </NavLink>
             <NavLink
               to="/app/settings"
