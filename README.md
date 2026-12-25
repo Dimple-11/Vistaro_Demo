@@ -41,6 +41,10 @@ docker compose exec backend python -m app.services.seed_demo --reset
 
 Sign in and open **Store Manager**. Add products or courses (including descriptions), then select **Publish your website** to get a separate link at `/store/<workspace-slug>`. Customers can place demo orders from that page; orders reserve inventory, but no payment is collected. The link is available only wherever this local app is reachable; public internet hosting and payment processing are not included.
 
+### Vistaro Dashboard and Demo AI Credits
+
+After login, the Vistaro Dashboard summarizes activity across Orbit, Lens, Dream, Lead Master, Store Manager, Engagement Tracking, and Sentinel. It also shows recorded AI token usage and the workspace credit ledger. New workspaces receive 25,000 free demo tokens. AI text-generation and embedding calls deduct their measured/estimated tokens; AI calls are blocked when the balance reaches zero. Workspace owners can add or upgrade demo packages from the dashboard. Package prices are illustrative only: no money is collected and no payment provider is connected.
+
 ---
 
 ## Local Development Without Docker (Windows PowerShell)

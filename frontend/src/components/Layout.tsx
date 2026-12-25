@@ -17,6 +17,7 @@ import {
   Moon,
   LogOut,
   ChevronDown,
+  LayoutDashboard,
 } from "lucide-react";
 import { PRODUCTS, ProductConfig, TAGLINE } from "../config/products";
 import { useAuth } from "../lib/auth";
@@ -67,7 +68,7 @@ export function Layout({
         aria-label="Primary navigation"
       >
         <div className="flex items-center justify-between px-4 py-4 border-b border-slate-200 dark:border-slate-800">
-          <Link to="/app/orbit" className="flex items-center gap-2.5">
+          <Link to="/app/dashboard" className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-[#1E3A5F] text-white flex items-center justify-center font-bold text-sm">
               V
             </div>
@@ -110,6 +111,20 @@ export function Layout({
 
         {/* Product navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+          <NavLink
+            to="/app/dashboard"
+            onClick={() => setSidebarOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+              }`
+            }
+          >
+            <LayoutDashboard className="h-4 w-4 shrink-0" />
+            <span>Vistaro Dashboard</span>
+          </NavLink>
           {PRODUCTS.map((product) => {
             const Icon = PRODUCT_ICONS[product.key];
             const active = location.pathname.startsWith(product.route);

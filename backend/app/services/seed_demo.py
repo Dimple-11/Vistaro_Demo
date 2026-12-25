@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from sqlalchemy import text
 
+from app.core.credits import initialize_demo_credits
 from app.core.database import AdminSessionLocal
 from app.core.security import hash_password
 from app.gateway.tools import compute_content_hash
@@ -88,6 +89,7 @@ def _seed() -> None:
         )
         db.add(ws)
         db.flush()
+        initialize_demo_credits(db, ws)
 
         for email, _name, role in DEMO_USERS:
             db.add(Membership(user_id=users[email].id, workspace_id=ws.id, role=role))
@@ -107,6 +109,7 @@ def _seed() -> None:
         )
         db.add(ws2)
         db.flush()
+        initialize_demo_credits(db, ws2)
         db.add(Membership(user_id=rohan_u.id, workspace_id=ws2.id, role="owner"))
 
         # 4. Brand Profile

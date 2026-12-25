@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import bearer_scheme, get_current_user
+from app.core.credits import initialize_demo_credits
 from app.core.database import get_db, set_workspace_rls
 from app.core.security import (
     WorkspaceRole,
@@ -63,6 +64,7 @@ def signup(request: Request, body: SignUpRequest, db: Session = Depends(get_db))
     db.flush()
 
     set_workspace_rls(db, workspace.id)
+    initialize_demo_credits(db, workspace)
 
     membership = Membership(
         user_id=user.id,

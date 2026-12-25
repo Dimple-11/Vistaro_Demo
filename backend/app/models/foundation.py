@@ -38,6 +38,8 @@ class Workspace(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     onboarding_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     kill_switch_active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     store_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    credit_plan: Mapped[str] = mapped_column(String(32), default="free", nullable=False)
+    token_balance: Mapped[int] = mapped_column(Integer, default=25000, nullable=False)
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="workspace")
 
@@ -121,6 +123,20 @@ class UsageRecord(Base, UUIDPrimaryKeyMixin):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     cost_usd: Mapped[float] = mapped_column(Numeric(10, 6), default=0.0, nullable=False)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class CreditTransaction(Base, UUIDPrimaryKeyMixin):
+    __tablename__ = "credit_transactions"
+
+    workspace_id: Mapped[str] = mapped_column(
+        UUID(as_uuid=False), ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    transaction_type: Mapped[str] = mapped_column(String(32), nullable=False)  # grant | usage
+    token_delta: Mapped[int] = mapped_column(Integer, nullable=False)
+    balance_after: Mapped[int] = mapped_column(Integer, nullable=False)
+    package_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    description: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 

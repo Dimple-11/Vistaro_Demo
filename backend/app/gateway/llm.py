@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.credits import lock_workspace_credits, record_token_usage
 from app.models.foundation import UsageRecord
 
 
@@ -82,6 +83,11 @@ class LLMGateway:
         task: str = "general",
         model: str | None = None,
     ) -> LLMResponse:
+        credit_workspace = (
+            lock_workspace_credits(db, workspace_id)
+            if db is not None and workspace_id is not None
+            else None
+        )
         target_model = model or settings.LLM_MODEL
         use_demo = settings.DEMO_MODE or not settings.LLM_API_KEY
 
@@ -132,6 +138,8 @@ class LLMGateway:
             )
 
         if db is not None and workspace_id is not None:
+            if credit_workspace is not None:
+                record_token_usage(db, credit_workspace, resp.total_tokens, operation="text generation")
             db.add(
                 UsageRecord(
                     workspace_id=workspace_id,
@@ -156,6 +164,11 @@ class LLMGateway:
         workspace_id: str | None,
         text: str,
     ) -> list[float]:
+        credit_workspace = (
+            lock_workspace_credits(db, workspace_id)
+            if db is not None and workspace_id is not None
+            else None
+        )
         use_demo = settings.DEMO_MODE or not settings.LLM_API_KEY
         if use_demo:
             vec = _deterministic_embedding(text, settings.EMBEDDING_DIMENSIONS)
@@ -180,6 +193,8 @@ class LLMGateway:
             is_simulated = False
 
         if db is not None and workspace_id is not None:
+            if credit_workspace is not None:
+                record_token_usage(db, credit_workspace, tokens, operation="embedding")
             db.add(
                 UsageRecord(
                     workspace_id=workspace_id,

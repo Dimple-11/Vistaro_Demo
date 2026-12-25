@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import WorkspaceContext, get_current_user, get_workspace_context, require_permission
+from app.core.credits import initialize_demo_credits
 from app.core.database import get_db, set_workspace_rls
 from app.core.security import WorkspaceRole, hash_password
 from app.models.foundation import AuditEvent, Membership, User, Workspace
@@ -65,6 +66,7 @@ def create_workspace(
     db.flush()
 
     set_workspace_rls(db, ws.id)
+    initialize_demo_credits(db, ws)
 
     membership = Membership(
         user_id=user.id,

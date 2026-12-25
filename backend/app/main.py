@@ -4,6 +4,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.auth import limiter, router as auth_router
+from app.api.billing import router as billing_router
+from app.api.dashboard import router as dashboard_router
 from app.api.dream import router as dream_router
 from app.api.engagement import router as engagement_router
 from app.api.leads import router as leads_router
@@ -49,6 +51,8 @@ def list_products() -> dict:
 
 
 app.include_router(auth_router, prefix="/api")
+app.include_router(billing_router, prefix="/api")
+app.include_router(dashboard_router, prefix="/api")
 app.include_router(workspaces_router, prefix="/api")
 app.include_router(sentinel_router, prefix="/api")
 app.include_router(memory_router, prefix="/api")

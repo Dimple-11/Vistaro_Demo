@@ -20,6 +20,7 @@ import { PublicStorePage } from "./features/store/PublicStorePage";
 import { EngagementPage } from "./features/engagement/EngagementPage";
 import { LandingPage } from "./features/landing/LandingPage";
 import { PilotMetricsPage } from "./features/pilot/PilotMetricsPage";
+import { VistaroDashboardPage } from "./features/dashboard/VistaroDashboardPage";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,14 @@ export function AppRoutes() {
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/lead-form/:workspaceSlug" element={<PublicLeadFormPage />} />
       <Route path="/store/:workspaceSlug" element={<PublicStorePage />} />
+      <Route
+        path="/app/dashboard"
+        element={
+          <ProtectedRoute>
+            <VistaroDashboardPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/onboarding"
         element={
@@ -140,7 +149,7 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/app/orbit" replace />} />
+      <Route path="*" element={<Navigate to="/app/dashboard" replace />} />
     </Routes>
   );
 }

@@ -26,6 +26,7 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         "content:write",
         "leads:write",
         "store:write",
+        "billing:manage",
         "approvals:decide",
         "audit:read",
     },
