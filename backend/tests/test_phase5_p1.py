@@ -1,9 +1,80 @@
+from uuid import uuid4
+
 from app.agents.p1_agents import (
     answer_support_question,
     build_weekly_summary,
     evaluate_experiment,
     forecast_performance,
 )
+from fastapi.testclient import TestClient
+
+
+def test_public_store_publish_checkout_and_unpublish(client: TestClient) -> None:
+    email = f"store-{uuid4().hex[:8]}@example.com"
+    signup = client.post(
+        "/api/auth/signup",
+        json={
+            "email": email,
+            "full_name": "Store Owner",
+            "password": "Password123!",
+            "workspace_name": "Public Store Test",
+        },
+    )
+    assert signup.status_code == 201, signup.text
+    headers = {"Authorization": f"Bearer {signup.json()['access_token']}"}
+    workspace = client.get("/api/workspaces", headers=headers).json()[0]
+    headers["X-Workspace-Id"] = workspace["id"]
+
+    product = client.post(
+        "/api/store/products",
+        headers=headers,
+        json={
+            "name": "Demo Course",
+            "sku": f"SKU-{uuid4().hex[:8]}",
+            "category": "course",
+            "price_inr": 250,
+            "stock_qty": 5,
+            "low_stock_threshold": 1,
+            "description": "A public demo listing.",
+        },
+    )
+    assert product.status_code == 201, product.text
+    public_url = f"/api/store/public/{workspace['slug']}"
+    assert client.get(public_url).status_code == 404
+
+    published = client.put(
+        "/api/store/publication",
+        headers=headers,
+        json={"is_published": True},
+    )
+    assert published.status_code == 200
+    assert published.json()["is_published"] is True
+
+    catalogue = client.get(public_url)
+    assert catalogue.status_code == 200, catalogue.text
+    assert catalogue.json()["products"][0]["name"] == "Demo Course"
+
+    order = client.post(
+        f"{public_url}/orders",
+        json={
+            "product_id": product.json()["id"],
+            "quantity": 2,
+            "buyer_name": "Demo Buyer",
+            "buyer_email": "buyer@example.com",
+        },
+    )
+    assert order.status_code == 201, order.text
+    assert order.json()["is_simulated"] is True
+    assert "No payment was processed" in order.json()["message"]
+    assert order.json()["remaining_stock"] == 3
+
+    unpublished = client.put(
+        "/api/store/publication",
+        headers=headers,
+        json={"is_published": False},
+    )
+    assert unpublished.status_code == 200
+    assert client.get(public_url).status_code == 404
 
 
 def test_support_agent_protects_order_details_until_verified() -> None:

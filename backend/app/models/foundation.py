@@ -37,6 +37,7 @@ class Workspace(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     onboarding_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     kill_switch_active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    store_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="workspace")
 

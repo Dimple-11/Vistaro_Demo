@@ -13,6 +13,7 @@ interface Product {
   price_inr: number;
   stock_qty: number;
   low_stock_alert: boolean;
+  description: string;
 }
 
 interface Order {
@@ -41,26 +42,47 @@ export function StoreManagerPage() {
   const [pName, setPName] = useState("");
   const [pPrice, setPPrice] = useState("2999");
   const [pStock, setPStock] = useState("20");
+  const [pDescription, setPDescription] = useState("");
   const [chatQ, setChatQ] = useState("");
   const [chatEmail, setChatEmail] = useState("");
   const [chatVerified, setChatVerified] = useState(false);
   const [chatReply, setChatReply] = useState("");
   const [error, setError] = useState("");
+  const [isPublished, setIsPublished] = useState(false);
+  const [publicationBusy, setPublicationBusy] = useState(false);
 
   const canWrite = currentWorkspace?.role === "owner" || currentWorkspace?.role === "editor";
 
   const loadData = async () => {
     try {
-      const [p, o, f] = await Promise.all([
+      const [p, o, f, publication] = await Promise.all([
         apiFetch<Product[]>("/api/store/products"),
         apiFetch<Order[]>("/api/store/orders"),
         apiFetch<Faq[]>("/api/store/faqs"),
+        apiFetch<{ is_published: boolean }>("/api/store/publication"),
       ]);
       setProducts(p);
       setOrders(o);
       setFaqs(f);
+      setIsPublished(publication.is_published);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load Store Manager");
+    }
+  };
+
+  const handlePublicationToggle = async () => {
+    setPublicationBusy(true);
+    setError("");
+    try {
+      const publication = await apiFetch<{ is_published: boolean }>("/api/store/publication", {
+        method: "PUT",
+        body: JSON.stringify({ is_published: !isPublished }),
+      });
+      setIsPublished(publication.is_published);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update store publishing");
+    } finally {
+      setPublicationBusy(false);
     }
   };
 
@@ -78,9 +100,11 @@ export function StoreManagerPage() {
           sku: `SKU-${Date.now().toString().slice(-4)}`,
           price_inr: Number(pPrice),
           stock_qty: Number(pStock),
+          description: pDescription,
         }),
       });
       setPName("");
+      setPDescription("");
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add product");
@@ -114,6 +138,43 @@ export function StoreManagerPage() {
         </div>
         {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold">Your customer storefront</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Publish your catalogue on a separate shareable page. Demo orders reserve stock; no payment is processed.
+              </p>
+              {isPublished && currentWorkspace?.slug && (
+                <a
+                  className="mt-2 inline-block break-all text-sm font-medium text-sky-700 underline dark:text-sky-400"
+                  href={`/store/${currentWorkspace.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {window.location.origin}/store/{currentWorkspace.slug}
+                </a>
+              )}
+              {!isPublished && products.length === 0 && (
+                <p className="mt-2 text-xs text-amber-700">Add at least one product before publishing.</p>
+              )}
+            </div>
+            {canWrite && (
+              <button
+                type="button"
+                onClick={handlePublicationToggle}
+                disabled={publicationBusy || (!isPublished && products.length === 0)}
+                className="shrink-0 rounded-lg bg-[#F97316] px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {publicationBusy ? "Saving..." : isPublished ? "Unpublish store" : "Publish your website"}
+              </button>
+            )}
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            This demo link works while this app is running and accessible on your network. Online hosting and real payments are not included.
+          </p>
+        </section>
+
         {canWrite && (
           <form onSubmit={handleAddProduct} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="Course / product name" className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
@@ -122,6 +183,7 @@ export function StoreManagerPage() {
               <input type="number" min={0} value={pStock} onChange={(e) => setPStock(e.target.value)} placeholder="Seats" className="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-sm" />
               <button type="submit" className="flex-1 rounded-lg bg-[#F97316] hover:bg-orange-600 text-white px-3 py-2 text-sm font-medium">Add</button>
             </div>
+            <textarea value={pDescription} onChange={(e) => setPDescription(e.target.value)} placeholder="Storefront product description (optional)" className="sm:col-span-4 min-h-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
           </form>
         )}
 
@@ -186,7 +248,7 @@ export function StoreManagerPage() {
                       <td className="py-2 pr-3 font-mono">{o.order_number}</td>
                       <td className="py-2 pr-3">{o.buyer_name} ({o.buyer_email})</td>
                       <td className="py-2 pr-3">₹{o.total_inr}</td>
-                      <td className="py-2 capitalize">{o.status}</td>
+                      <td className="py-2 capitalize">{o.status.replace(/_/g, " ")}</td>
                     </tr>
                   ))}
                 </tbody>

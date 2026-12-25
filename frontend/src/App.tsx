@@ -16,6 +16,7 @@ import { DreamPage } from "./features/dream/DreamPage";
 import { LeadMasterPage } from "./features/leads/LeadMasterPage";
 import { PublicLeadFormPage } from "./features/leads/PublicLeadFormPage";
 import { StoreManagerPage } from "./features/store/StoreManagerPage";
+import { PublicStorePage } from "./features/store/PublicStorePage";
 import { EngagementPage } from "./features/engagement/EngagementPage";
 import { LandingPage } from "./features/landing/LandingPage";
 import { PilotMetricsPage } from "./features/pilot/PilotMetricsPage";
@@ -42,6 +43,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/lead-form/:workspaceSlug" element={<PublicLeadFormPage />} />
+      <Route path="/store/:workspaceSlug" element={<PublicStorePage />} />
       <Route
         path="/onboarding"
         element={

@@ -37,6 +37,10 @@ To reset and re-seed from scratch:
 docker compose exec backend python -m app.services.seed_demo --reset
 ```
 
+### Publish a Demo Storefront
+
+Sign in and open **Store Manager**. Add products or courses (including descriptions), then select **Publish your website** to get a separate link at `/store/<workspace-slug>`. Customers can place demo orders from that page; orders reserve inventory, but no payment is collected. The link is available only wherever this local app is reachable; public internet hosting and payment processing are not included.
+
 ---
 
 ## Local Development Without Docker (Windows PowerShell)
