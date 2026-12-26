@@ -40,6 +40,10 @@ class Workspace(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     store_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     credit_plan: Mapped[str] = mapped_column(String(32), default="free", nullable=False)
     token_balance: Mapped[int] = mapped_column(Integer, default=25000, nullable=False)
+    points_balance: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    points_held: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata", nullable=False)
+    monthly_llm_budget_usd: Mapped[float | None] = mapped_column(Numeric(10, 4), nullable=True)
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="workspace")
 
@@ -122,6 +126,8 @@ class UsageRecord(Base, UUIDPrimaryKeyMixin):
     completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     total_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     cost_usd: Mapped[float] = mapped_column(Numeric(10, 6), default=0.0, nullable=False)
+    feature: Mapped[str] = mapped_column(String(64), default="general", nullable=False)
+    request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 

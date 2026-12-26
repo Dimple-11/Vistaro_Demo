@@ -54,6 +54,14 @@ from app.models.p1 import (
     SupportConversation,
     WeeklySummary,
 )
+from app.models.muse_foundation import (
+    DomainEvent,
+    MuseJob,
+    MusePointsLedger,
+    SchedulerLock,
+    SocialConnection,
+    WorkspaceInvite,
+)
 
 __all__ = [
     "Base",
@@ -88,4 +96,10 @@ __all__ = [
     "BrandMention",
     "PilotMeasurement",
     "FeedbackEntry",
+    "MusePointsLedger",
+    "WorkspaceInvite",
+    "MuseJob",
+    "SchedulerLock",
+    "DomainEvent",
+    "SocialConnection",
 ]

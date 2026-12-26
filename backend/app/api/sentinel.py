@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import WorkspaceContext, require_permission
 from app.core.database import get_db
 from app.gateway.tools import compute_content_hash, record_audit
-from app.models.core_engine import AgentRegistry
+from app.models.core_engine import AgentRegistry, ContentItem
 from app.models.foundation import Approval, AuditEvent, Policy, UsageRecord
+from app.services.events import emit_event
 from app.schemas.core_engine import (
     AgentRegistryResponse,
     ApprovalDecisionRequest,
@@ -140,6 +141,28 @@ def decide_approval(
     approval.decided_at = datetime.now(timezone.utc)
     approval.decision_note = body.decision_note
     db.flush()
+
+    # Keep linked Muse ContentItem status synchronized with Sentinel decision
+    linked_items = (
+        db.query(ContentItem)
+        .filter(ContentItem.workspace_id == ctx.workspace.id, ContentItem.approval_id == approval.id)
+        .all()
+    )
+    for item in linked_items:
+        if body.decision == "approved" and item.status == "in_review":
+            item.status = "approved"
+            emit_event(
+                db,
+                workspace_id=ctx.workspace.id,
+                event_type="content.approved",
+                aggregate_type="content_item",
+                aggregate_id=item.id,
+                payload={"approval_id": approval.id, "decided_by": ctx.user.id},
+                idempotency_key=f"content.approved:{item.id}:{approval.id}",
+            )
+        elif body.decision == "rejected" and item.status in ("in_review", "approved", "scheduled"):
+            item.status = "draft"
+            item.failure_reason = body.decision_note or "Rejected in Sentinel review"
 
     record_audit(
         db,

@@ -146,6 +146,9 @@ class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     tracking_link: Mapped[str | None] = mapped_column(String(255), nullable=True)
     brief_source: Mapped[str] = mapped_column(String(64), default="manual", nullable=False)
     scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    voice_profile_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 

@@ -11,6 +11,7 @@ __pycache__/
 venv/
 .pytest_cache/
 *.egg-info/
+celerybeat-schedule*
 
 # Node / Frontend
 node_modules/

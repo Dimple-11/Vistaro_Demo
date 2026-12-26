@@ -19,11 +19,15 @@ from app.models.foundation import Approval, AuditEvent, Policy, Workspace
 # Actions that ALWAYS require human approval regardless of custom policy.
 ALWAYS_REQUIRE_APPROVAL_TOOLS = {
     "publish_content",
+    "publish_wordpress",
+    "upload_youtube",
+    "post_social_reply",
     "send_email",
     "send_whatsapp",
     "send_support_reply",
     "send_payment_reminder",
     "launch_experiment",
+    "spend_points",
 }
 
 
@@ -250,3 +254,39 @@ def execute_through_gateway(
         details={"action_type": action_type},
     )
     return ToolGatewayResult(status="executed", output=output)
+
+
+class SentinelGatewayAdapter:
+    """Thin replaceable adapter boundary for Vistaro Sentinel."""
+
+    def execute(
+        self,
+        db: Session,
+        *,
+        workspace_id: str,
+        agent_name: str,
+        tool_name: str,
+        action_type: str,
+        payload: dict[str, Any],
+        channel: str = "internal",
+        recipient: str | None = None,
+        idempotency_key: str | None = None,
+        approval_id: str | None = None,
+        executor: Callable[[], dict[str, Any]] | None = None,
+    ) -> ToolGatewayResult:
+        return execute_through_gateway(
+            db,
+            workspace_id=workspace_id,
+            agent_name=agent_name,
+            tool_name=tool_name,
+            action_type=action_type,
+            payload=payload,
+            channel=channel,
+            recipient=recipient,
+            idempotency_key=idempotency_key,
+            approval_id=approval_id,
+            executor=executor,
+        )
+
+
+sentinel_gateway = SentinelGatewayAdapter()

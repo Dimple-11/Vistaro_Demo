@@ -17,6 +17,7 @@ export function SettingsPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [newWsName, setNewWsName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
@@ -58,17 +59,24 @@ export function SettingsPage() {
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     try {
-      await apiFetch("/api/workspaces/current/members", {
-        method: "POST",
-        body: JSON.stringify({
-          email: inviteEmail,
-          full_name: inviteName,
-          role: inviteRole,
-        }),
-      });
+      const res = await apiFetch<{ email: string; email_status?: string; is_simulated?: boolean }>(
+        "/api/workspaces/current/invites",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email: inviteEmail,
+            full_name: inviteName,
+            role: inviteRole,
+          }),
+        }
+      );
       setInviteEmail("");
       setInviteName("");
+      setNotice(
+        `Invitation created for ${res.email}${res.is_simulated ? " (email simulated locally)" : ""}.`
+      );
       await loadMembers();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to invite member");
@@ -94,6 +102,11 @@ export function SettingsPage() {
         {error && (
           <div role="alert" className="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300">
             {error}
+          </div>
+        )}
+        {notice && (
+          <div className="rounded-lg border border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-teal-950/50 p-3 text-sm text-teal-800 dark:text-teal-300">
+            {notice}
           </div>
         )}
 

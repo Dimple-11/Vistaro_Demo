@@ -77,7 +77,29 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: celery -A app.workers.celery_app worker --loglevel=info
+    command: celery -A app.workers.celery_app worker -Q default,celery,publishing --loglevel=info
+    volumes:
+      - ./backend:/app
+
+  beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vistaro-beat
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_APP_USER:-vistaro_app}:${POSTGRES_APP_PASSWORD:-vistaro_app_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:-vistaro_admin}:${POSTGRES_ADMIN_PASSWORD:-vistaro_admin_pass}@postgres:5432/${POSTGRES_DB:-vistaro}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A app.workers.celery_app beat --loglevel=info
     volumes:
       - ./backend:/app
 

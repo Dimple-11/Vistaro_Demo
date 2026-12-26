@@ -13,6 +13,7 @@ from app.gateway.tools import compute_content_hash, execute_through_gateway, rec
 from app.integrations.adapters import social_publisher
 from app.models.core_engine import BrandProfile, CalendarEntry, ContentItem
 from app.models.foundation import Approval
+from app.services.events import emit_event
 
 router = APIRouter(tags=["Muse"])
 
@@ -51,6 +52,8 @@ def _serialize_content(item: ContentItem) -> dict[str, Any]:
         "tracking_link": item.tracking_link,
         "brief_source": item.brief_source,
         "scheduled_for": item.scheduled_for.isoformat() if item.scheduled_for else None,
+        "failure_reason": item.failure_reason,
+        "voice_profile_version": item.voice_profile_version,
         "is_simulated": item.is_simulated,
         "updated_at": item.updated_at.isoformat(),
     }
@@ -115,6 +118,15 @@ def generate_content(
     db.add(item)
     db.flush()
     item.tracking_link = f"/lead-form/{ctx.workspace.slug}?src={item.platform}&cid={item.id[:8]}"
+    emit_event(
+        db,
+        workspace_id=ctx.workspace.id,
+        event_type="content.drafted",
+        aggregate_type="content_item",
+        aggregate_id=item.id,
+        payload={"platform": item.platform, "content_type": item.content_type},
+        idempotency_key=f"content.drafted:{item.id}",
+    )
     db.flush()
     return _serialize_content(item)
 
@@ -233,10 +245,29 @@ def publish_content_item(
         executor=lambda: social_publisher.publish(item.platform, item.title, item.body),
     )
     if gw.status != "executed":
+        item.failure_reason = gw.reason
+        emit_event(
+            db,
+            workspace_id=ctx.workspace.id,
+            event_type="content.failed",
+            aggregate_type="content_item",
+            aggregate_id=item.id,
+            payload={"reason": gw.reason},
+        )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=gw.reason or "Valid Sentinel approval required before publishing",
         )
     item.status = "published"
+    item.failure_reason = None
+    emit_event(
+        db,
+        workspace_id=ctx.workspace.id,
+        event_type="content.published",
+        aggregate_type="content_item",
+        aggregate_id=item.id,
+        payload={"platform": item.platform, "is_simulated": bool((gw.output or {}).get("is_simulated", True))},
+        idempotency_key=f"content.published:{item.id}:v{item.version}",
+    )
     db.flush()
     return {"item": _serialize_content(item), "publish_result": gw.output}

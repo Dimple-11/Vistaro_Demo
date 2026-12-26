@@ -1,5 +1,16 @@
 from functools import lru_cache
+import logging
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
+
+DEV_SECRET_KEY_DEFAULT = "dev-secret-key-vistaro-local-only-change-in-prod"
+INSECURE_SECRET_KEYS = {
+    DEV_SECRET_KEY_DEFAULT,
+    "change-me-to-a-long-random-secret-in-production",
+    "secret",
+    "changeme",
+}
 
 
 class Settings(BaseSettings):
@@ -13,10 +24,11 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEMO_MODE: bool = True
 
-    SECRET_KEY: str = "dev-secret-key-vistaro-local-only-change-in-prod"
+    SECRET_KEY: str = DEV_SECRET_KEY_DEFAULT
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    INVITE_TOKEN_EXPIRE_HOURS: int = 72
 
     FRONTEND_URL: str = "http://localhost:5173"
     BACKEND_URL: str = "http://localhost:8000"
@@ -26,12 +38,40 @@ class Settings(BaseSettings):
 
     REDIS_URL: str = "redis://localhost:6379/0"
 
+    # Single LLM gateway (LiteLLM)
     LLM_PROVIDER: str = "openai"
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_API_KEY: str = ""
     EMBEDDING_MODEL: str = "text-embedding-3-small"
     EMBEDDING_DIMENSIONS: int = 384
 
+    # Muse multi-provider fallback chain (configured via env)
+    ANTHROPIC_API_KEY: str = ""
+    OPENAI_API_KEY: str = ""
+    GEMINI_API_KEY: str = ""
+    PERPLEXITY_API_KEY: str = ""
+    MUSE_LLM_PRIMARY_MODEL: str = "anthropic/claude-sonnet-4-20250514"
+    MUSE_LLM_FALLBACK_MODELS: str = "openai/gpt-4o,gemini/gemini-2.0-flash"
+    MUSE_LLM_TIMEOUT_SECONDS: int = 30
+    MUSE_LLM_MAX_RETRIES: int = 2
+    MUSE_DEFAULT_MONTHLY_BUDGET_USD: float = 1.0
+
+    # Muse token encryption (AES-256-GCM with rotation support)
+    MUSE_TOKEN_ENCRYPTION_KEY: str = ""
+    MUSE_TOKEN_ENCRYPTION_KEY_ID: str = "k1"
+    MUSE_TOKEN_ENCRYPTION_OLD_KEYS: str = ""  # comma-separated "key_id:base64key"
+
+    # Muse defaults & feature flags
+    MUSE_DEFAULT_TIMEZONE: str = "Asia/Kolkata"
+    MUSE_PAYMENTS_ENABLED: bool = False
+    MUSE_VIDEO_ENGINE_MODE: str = "mock"  # mock | live
+    MUSE_ENABLE_META: bool = False
+    MUSE_ENABLE_LINKEDIN_ORG: bool = False
+    MUSE_ENABLE_YOUTUBE_UPLOAD: bool = False
+    MUSE_JOB_MAX_ATTEMPTS: int = 3
+    MUSE_SCHEDULER_TICK_SECONDS: int = 60
+
+    # Email (Mailpit locally)
     SMTP_HOST: str = "localhost"
     SMTP_PORT: int = 1025
     SMTP_USER: str = ""
@@ -39,10 +79,37 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "hello@vistaro.local"
     SMTP_USE_TLS: bool = False
 
+    # Observability
+    SENTRY_DSN: str = ""
     LANGFUSE_PUBLIC_KEY: str = ""
     LANGFUSE_SECRET_KEY: str = ""
     LANGFUSE_HOST: str = ""
     OTEL_EXPORTER_OTLP_ENDPOINT: str = ""
+
+    def llm_model_chain(self) -> list[str]:
+        """Ordered model fallback chain for the LiteLLM gateway."""
+        chain: list[str] = []
+        if self.MUSE_LLM_PRIMARY_MODEL.strip():
+            chain.append(self.MUSE_LLM_PRIMARY_MODEL.strip())
+        for item in self.MUSE_LLM_FALLBACK_MODELS.split(","):
+            candidate = item.strip()
+            if candidate and candidate not in chain:
+                chain.append(candidate)
+        return chain
+
+    def validate_production_settings(self) -> None:
+        """Fail fast on insecure defaults when APP_ENV=production."""
+        if self.APP_ENV.lower() != "production":
+            return
+        errors: list[str] = []
+        if not self.SECRET_KEY or self.SECRET_KEY in INSECURE_SECRET_KEYS or len(self.SECRET_KEY) < 32:
+            errors.append("SECRET_KEY must be a unique random value of at least 32 characters in production.")
+        if not self.MUSE_TOKEN_ENCRYPTION_KEY:
+            errors.append("MUSE_TOKEN_ENCRYPTION_KEY must be set in production (base64-encoded 32 bytes).")
+        if self.DEMO_MODE:
+            logger.warning("DEMO_MODE=true while APP_ENV=production; ensure this is intentional.")
+        if errors:
+            raise RuntimeError("Invalid production configuration: " + " ".join(errors))
 
 
 @lru_cache

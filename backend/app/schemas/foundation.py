@@ -66,7 +66,30 @@ class InviteMemberRequest(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=255)
     role: str = Field(pattern="^(owner|editor|approver|viewer)$")
-    temporary_password: str = Field(min_length=8, max_length=128, default="VistaroDemo123!")
+    temporary_password: str | None = Field(default=None, min_length=8, max_length=128)
+
+
+class CreateInviteRequest(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=255)
+    role: str = Field(pattern="^(owner|editor|approver|viewer)$")
+
+
+class AcceptInviteRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=256)
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str | None = Field(default=None, min_length=2, max_length=255)
+
+
+class InviteResponse(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    role: str
+    expires_at: datetime
+    accepted_at: datetime | None
+    revoked_at: datetime | None
+    created_at: datetime
 
 
 class UpdateMemberRoleRequest(BaseModel):

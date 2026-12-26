@@ -16,6 +16,7 @@ from sqlalchemy import text
 from app.core.credits import initialize_demo_credits
 from app.core.database import AdminSessionLocal
 from app.core.security import hash_password
+from app.services.points import initialize_workspace_points
 from app.gateway.tools import compute_content_hash
 from app.models.core_engine import (
     Booking,
@@ -90,6 +91,7 @@ def _seed() -> None:
         db.add(ws)
         db.flush()
         initialize_demo_credits(db, ws)
+        initialize_workspace_points(db, ws, plan_code="free")
 
         for email, _name, role in DEMO_USERS:
             db.add(Membership(user_id=users[email].id, workspace_id=ws.id, role=role))
@@ -110,6 +112,7 @@ def _seed() -> None:
         db.add(ws2)
         db.flush()
         initialize_demo_credits(db, ws2)
+        initialize_workspace_points(db, ws2, plan_code="free")
         db.add(Membership(user_id=rohan_u.id, workspace_id=ws2.id, role="owner"))
 
         # 4. Brand Profile

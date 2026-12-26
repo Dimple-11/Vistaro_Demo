@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import Callable
+from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -59,10 +60,17 @@ def get_workspace_context(
     db: Session = Depends(get_db),
 ) -> WorkspaceContext:
     if x_workspace_id:
-        set_workspace_rls(db, x_workspace_id)
+        try:
+            validated_wid = str(UUID(x_workspace_id.strip()))
+        except (ValueError, AttributeError):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid X-Workspace-Id header format",
+            )
+        set_workspace_rls(db, validated_wid)
         membership = (
             db.query(Membership)
-            .filter(Membership.user_id == user.id, Membership.workspace_id == x_workspace_id)
+            .filter(Membership.user_id == user.id, Membership.workspace_id == validated_wid)
             .first()
         )
     else:

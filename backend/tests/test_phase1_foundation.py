@@ -78,7 +78,7 @@ def test_rbac_and_workspace_isolation(client: TestClient) -> None:
     r_inv_v = client.post(
         "/api/workspaces/current/members",
         headers=headers_a,
-        json={"email": viewer_email, "full_name": "Viewer User", "role": "viewer"},
+        json={"email": viewer_email, "full_name": "Viewer User", "role": "viewer", "temporary_password": "VistaroDemo123!"},
     )
     assert r_inv_v.status_code == 201, r_inv_v.text
 
@@ -86,7 +86,7 @@ def test_rbac_and_workspace_isolation(client: TestClient) -> None:
     r_inv_e = client.post(
         "/api/workspaces/current/members",
         headers=headers_a,
-        json={"email": editor_email, "full_name": "Editor User", "role": "editor"},
+        json={"email": editor_email, "full_name": "Editor User", "role": "editor", "temporary_password": "VistaroDemo123!"},
     )
     assert r_inv_e.status_code == 201, r_inv_e.text
 

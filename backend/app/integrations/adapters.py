@@ -25,8 +25,8 @@ class EmailAdapter:
 
     def send(self, recipient: str, subject: str, body: str) -> DispatchResult:
         msg_id = hashlib.sha1(f"{recipient}:{subject}:{body}".encode("utf-8")).hexdigest()[:12]
-        if settings.DEMO_MODE and not settings.SMTP_USER and settings.SMTP_HOST == "localhost":
-            # Try real Mailpit SMTP first; fall back cleanly to simulated if Mailpit is not running
+        if settings.DEMO_MODE and not settings.SMTP_USER and settings.SMTP_HOST in ("localhost", "mailpit"):
+            # Try real local SMTP (Mailpit) first; fall back cleanly to simulated if unreachable
             try:
                 self._send_smtp(recipient, subject, body)
                 return DispatchResult(
@@ -44,7 +44,7 @@ class EmailAdapter:
                     status="simulated_sent",
                     is_simulated=True,
                     provider_message_id=f"sim-email-{msg_id}",
-                    detail="Mailpit not reachable; recorded as simulated send",
+                    detail="Local SMTP (Mailpit) not reachable; recorded as simulated send",
                 )
 
         self._send_smtp(recipient, subject, body)

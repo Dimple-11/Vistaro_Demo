@@ -37,17 +37,18 @@ jobs:
         run: |
           cd backend
           pip install -r requirements.txt
-      - name: Initialize DB roles and run migrations
+      - name: Initialize DB roles and run migrations (upgrade + downgrade smoke check)
         env:
           DATABASE_ADMIN_URL: postgresql+psycopg://vistaro_admin:vistaro_admin_pass@localhost:5432/vistaro
           DATABASE_URL: postgresql+psycopg://vistaro_app:vistaro_app_pass@localhost:5432/vistaro
         run: |
           PGPASSWORD=vistaro_admin_pass psql -h localhost -U vistaro_admin -d vistaro -f backend/scripts/init_db.sql
-          cd backend && alembic upgrade head
+          cd backend && alembic upgrade head && alembic downgrade -1 && alembic upgrade head
       - name: Run pytest
         env:
           DEMO_MODE: "true"
-          SECRET_KEY: "ci-test-secret-key"
+          SECRET_KEY: "ci-test-secret-key-at-least-32-bytes-long"
+          MUSE_TOKEN_ENCRYPTION_KEY: ""
           DATABASE_ADMIN_URL: postgresql+psycopg://vistaro_admin:vistaro_admin_pass@localhost:5432/vistaro
           DATABASE_URL: postgresql+psycopg://vistaro_app:vistaro_app_pass@localhost:5432/vistaro
           REDIS_URL: redis://localhost:6379/0
