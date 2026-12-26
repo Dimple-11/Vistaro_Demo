@@ -64,12 +64,12 @@ interface BillingOverview {
 
 const FLOW_KEYS: ProductConfig["key"][] = [
   "orbit",
-  "lens",
-  "dream",
+  "clarity",
+  "muse",
   "sentinel",
   "lead_master",
   "store_manager",
-  "engagement",
+  "pulse",
 ];
 
 const numberFormat = new Intl.NumberFormat("en-IN");

@@ -1,5 +1,5 @@
 export interface ProductConfig {
-  key: "orbit" | "lens" | "dream" | "lead_master" | "store_manager" | "engagement" | "sentinel";
+  key: "orbit" | "clarity" | "muse" | "lead_master" | "store_manager" | "pulse" | "sentinel";
   name: string;
   motive: string;
   accentColor: string;
@@ -23,23 +23,23 @@ export const PRODUCTS: ProductConfig[] = [
     agents: ["Autopilot Goal Agent", "Business Ops Agent"],
   },
   {
-    key: "lens",
-    name: "Lens",
+    key: "clarity",
+    name: "Clarity",
     motive: "Know how your brand looks to people and to AI.",
     accentColor: "#EC4899",
     badgeClass: "bg-[#EC4899] text-white",
     borderClass: "border-[#EC4899]",
-    route: "/app/lens",
+    route: "/app/clarity",
     agents: ["Brand Audit", "AI Visibility Agent", "Competitor & Market Watch"],
   },
   {
-    key: "dream",
-    name: "Dream",
+    key: "muse",
+    name: "Muse",
     motive: "Create on-brand content without a content team.",
     accentColor: "#8B5CF6",
     badgeClass: "bg-[#8B5CF6] text-white",
     borderClass: "border-[#8B5CF6]",
-    route: "/app/dream",
+    route: "/app/muse",
     agents: ["Content and Campaign Agent"],
   },
   {
@@ -63,13 +63,13 @@ export const PRODUCTS: ProductConfig[] = [
     agents: ["Store Operations", "Customer Support Agent"],
   },
   {
-    key: "engagement",
-    name: "Engagement Tracking",
+    key: "pulse",
+    name: "Pulse",
     motive: "Know what will work and what did.",
     accentColor: "#0EA5E9",
     badgeClass: "bg-[#0EA5E9] text-white",
     borderClass: "border-[#0EA5E9]",
-    route: "/app/engagement",
+    route: "/app/pulse",
     agents: ["Predictive and Experiment Agent"],
   },
   {

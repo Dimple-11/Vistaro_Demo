@@ -2,7 +2,7 @@
 
 *One connected business. Specialised intelligence. Coordinated action.*
 
-Vistaro is a working full-stack prototype built for small businesses, startups, creators, and online educators in India. It brings seven connected products (**Orbit, Lens, Dream, Lead Master, Store Manager, Engagement Tracking, Sentinel**) together under strict human approval, PostgreSQL Row-Level Security (RLS), a single LiteLLM gateway, and an append-only audit log.
+Vistaro is a working full-stack prototype built for small businesses, startups, creators, and online educators in India. It brings seven connected products (**Orbit, Clarity, Muse, Lead Master, Store Manager, Pulse, Sentinel**) together under strict human approval, PostgreSQL Row-Level Security (RLS), a single LiteLLM gateway, and an append-only audit log.
 
 ---
 
@@ -43,7 +43,7 @@ Sign in and open **Store Manager**. Add products or courses (including descripti
 
 ### Vistaro Dashboard and Demo AI Credits
 
-After login, the Vistaro Dashboard summarizes activity across Orbit, Lens, Dream, Lead Master, Store Manager, Engagement Tracking, and Sentinel. It also shows recorded AI token usage and the workspace credit ledger. New workspaces receive 25,000 free demo tokens. AI text-generation and embedding calls deduct their measured/estimated tokens; AI calls are blocked when the balance reaches zero. Workspace owners can add or upgrade demo packages from the dashboard. Package prices are illustrative only: no money is collected and no payment provider is connected.
+After login, the Vistaro Dashboard summarizes activity across Orbit, Clarity, Muse, Lead Master, Store Manager, Pulse, and Sentinel. It also shows recorded AI token usage and the workspace credit ledger. New workspaces receive 25,000 free demo tokens. AI text-generation and embedding calls deduct their measured/estimated tokens; AI calls are blocked when the balance reaches zero. Workspace owners can add or upgrade demo packages from the dashboard. Package prices are illustrative only: no money is collected and no payment provider is connected.
 
 ---
 

@@ -30,8 +30,8 @@ interface VisibilityRunRow {
   is_simulated: boolean;
 }
 
-export function LensPage() {
-  const lens = getProduct("lens");
+export function ClarityPage() {
+  const clarity = getProduct("clarity");
   const { currentWorkspace } = useAuth();
   const [tab, setTab] = useState<"audit" | "visibility">("audit");
   const [error, setError] = useState("");
@@ -59,10 +59,10 @@ export function LensPage() {
   const loadData = async () => {
     try {
       const [profile, auditList, pData, rData] = await Promise.all([
-        apiFetch<{ mission: string; voice: string; words_to_use: string[]; words_to_avoid: string[]; colors: string[] } | null>("/api/lens/brand-profile"),
-        apiFetch<BrandAudit[]>("/api/lens/audits"),
-        apiFetch<{ prompts: Array<{ id: string; question: string }>; suggestions: string[]; disclaimer: string }>("/api/lens/visibility/prompts"),
-        apiFetch<{ runs: VisibilityRunRow[]; disclaimer: string }>("/api/lens/visibility/runs"),
+        apiFetch<{ mission: string; voice: string; words_to_use: string[]; words_to_avoid: string[]; colors: string[] } | null>("/api/clarity/brand-profile"),
+        apiFetch<BrandAudit[]>("/api/clarity/audits"),
+        apiFetch<{ prompts: Array<{ id: string; question: string }>; suggestions: string[]; disclaimer: string }>("/api/clarity/visibility/prompts"),
+        apiFetch<{ runs: VisibilityRunRow[]; disclaimer: string }>("/api/clarity/visibility/runs"),
       ]);
       if (profile) {
         setMission(profile.mission || "");
@@ -77,7 +77,7 @@ export function LensPage() {
       setDisclaimer(pData.disclaimer || rData.disclaimer);
       setRuns(rData.runs);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load Lens data");
+      setError(err instanceof Error ? err.message : "Failed to load Clarity data");
     }
   };
 
@@ -89,7 +89,7 @@ export function LensPage() {
     setError("");
     setNotice("");
     try {
-      await apiFetch("/api/lens/brand-profile", {
+      await apiFetch("/api/clarity/brand-profile", {
         method: "POST",
         body: JSON.stringify({
           mission,
@@ -100,7 +100,7 @@ export function LensPage() {
           approve,
         }),
       });
-      setNotice(approve ? "Brand profile approved and shared with Dream and all agents." : "Brand profile draft saved.");
+      setNotice(approve ? "Brand profile approved and shared with Muse and all agents." : "Brand profile draft saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save profile");
     }
@@ -110,7 +110,7 @@ export function LensPage() {
     e.preventDefault();
     setError("");
     try {
-      await apiFetch("/api/lens/audit", {
+      await apiFetch("/api/clarity/audit", {
         method: "POST",
         body: JSON.stringify({ source_type: auditType, source_input: auditInput }),
       });
@@ -124,7 +124,7 @@ export function LensPage() {
   const handleAddPrompt = async (questionText: string) => {
     setError("");
     try {
-      await apiFetch("/api/lens/visibility/prompts", {
+      await apiFetch("/api/clarity/visibility/prompts", {
         method: "POST",
         body: JSON.stringify({ question: questionText }),
       });
@@ -138,7 +138,7 @@ export function LensPage() {
   const handleRunVisibility = async (promptId: string) => {
     setError("");
     try {
-      await apiFetch("/api/lens/visibility/run", {
+      await apiFetch("/api/clarity/visibility/run", {
         method: "POST",
         body: JSON.stringify({
           prompt_id: promptId,
@@ -156,18 +156,18 @@ export function LensPage() {
     setError("");
     setNotice("");
     try {
-      await apiFetch("/api/lens/visibility/fix-gap", {
+      await apiFetch("/api/clarity/visibility/fix-gap", {
         method: "POST",
         body: JSON.stringify({ prompt_question: promptQuestion, platform }),
       });
-      setNotice("Draft created in Dream! Open Dream to review and submit for approval.");
+      setNotice("Draft created in Muse! Open Muse to review and submit for approval.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send gap to Dream");
+      setError(err instanceof Error ? err.message : "Could not send gap to Muse");
     }
   };
 
   return (
-    <Layout title={lens.name} motive={lens.motive} accentColor={lens.accentColor}>
+    <Layout title={clarity.name} motive={clarity.motive} accentColor={clarity.accentColor}>
       <div className="space-y-5">
         <div className="flex flex-wrap gap-2">
           <button

@@ -39,13 +39,24 @@ def test_connected_dashboard_and_demo_token_packages(client: TestClient) -> None
     assert dashboard.status_code == 200, dashboard.text
     assert {product["key"] for product in dashboard.json()["products"]} == {
         "orbit",
-        "lens",
-        "dream",
+        "clarity",
+        "muse",
         "lead_master",
         "store_manager",
-        "engagement",
+        "pulse",
         "sentinel",
     }
+    for path in (
+        "/api/clarity/brand-profile",
+        "/api/lens/brand-profile",
+        "/api/muse/items",
+        "/api/dream/items",
+        "/api/pulse/experiments",
+        "/api/engagement/experiments",
+    ):
+        response = client.get(path, headers=headers)
+        assert response.status_code == 200, f"{path}: {response.text}"
+
     lead_summary = next(item for item in dashboard.json()["products"] if item["key"] == "lead_master")
     assert lead_summary["metric"] == 2
 

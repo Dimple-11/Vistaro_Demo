@@ -10,7 +10,7 @@ from app.api.deps import WorkspaceContext, require_permission
 from app.core.database import get_db
 from app.models.p1 import Experiment, ExperimentVariant, Forecast, SocialMetric
 
-router = APIRouter(prefix="/engagement", tags=["Engagement Tracking"])
+router = APIRouter(tags=["Pulse"])
 
 
 class ForecastRequest(BaseModel):
@@ -29,7 +29,8 @@ class ExperimentCreateRequest(BaseModel):
     variant_b_conversions: int = 0
 
 
-@router.get("/metrics")
+@router.get("/pulse/metrics")
+@router.get("/engagement/metrics", include_in_schema=False)
 def list_metrics(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -55,7 +56,8 @@ def list_metrics(
     ]
 
 
-@router.post("/forecast", status_code=status.HTTP_201_CREATED)
+@router.post("/pulse/forecast", status_code=status.HTTP_201_CREATED)
+@router.post("/engagement/forecast", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def create_forecast(
     body: ForecastRequest,
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
@@ -73,7 +75,8 @@ def create_forecast(
     return {"id": f.id, "platform": f.platform, **result}
 
 
-@router.get("/experiments")
+@router.get("/pulse/experiments")
+@router.get("/engagement/experiments", include_in_schema=False)
 def list_experiments(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -99,7 +102,8 @@ def list_experiments(
     return out
 
 
-@router.post("/experiments", status_code=status.HTTP_201_CREATED)
+@router.post("/pulse/experiments", status_code=status.HTTP_201_CREATED)
+@router.post("/engagement/experiments", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def create_and_evaluate_experiment(
     body: ExperimentCreateRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),

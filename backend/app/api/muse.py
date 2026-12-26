@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from app.agents.dream_agent import generate_content_draft
+from app.agents.muse_agent import generate_content_draft
 from app.api.deps import WorkspaceContext, require_permission
 from app.core.database import get_db
 from app.gateway.tools import compute_content_hash, execute_through_gateway, record_audit
@@ -14,7 +14,7 @@ from app.integrations.adapters import social_publisher
 from app.models.core_engine import BrandProfile, CalendarEntry, ContentItem
 from app.models.foundation import Approval
 
-router = APIRouter(prefix="/dream", tags=["Dream"])
+router = APIRouter(tags=["Muse"])
 
 
 class GenerateContentRequest(BaseModel):
@@ -56,7 +56,8 @@ def _serialize_content(item: ContentItem) -> dict[str, Any]:
     }
 
 
-@router.get("/items")
+@router.get("/muse/items")
+@router.get("/dream/items", include_in_schema=False)
 def list_content_items(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -70,7 +71,8 @@ def list_content_items(
     return [_serialize_content(r) for r in rows]
 
 
-@router.post("/generate", status_code=status.HTTP_201_CREATED)
+@router.post("/muse/generate", status_code=status.HTTP_201_CREATED)
+@router.post("/dream/generate", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def generate_content(
     body: GenerateContentRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -117,7 +119,8 @@ def generate_content(
     return _serialize_content(item)
 
 
-@router.patch("/items/{item_id}")
+@router.patch("/muse/items/{item_id}")
+@router.patch("/dream/items/{item_id}", include_in_schema=False)
 def update_content_item(
     item_id: str,
     body: UpdateContentRequest,
@@ -176,7 +179,8 @@ def update_content_item(
     return _serialize_content(item)
 
 
-@router.post("/items/{item_id}/submit-review")
+@router.post("/muse/items/{item_id}/submit-review")
+@router.post("/dream/items/{item_id}/submit-review", include_in_schema=False)
 def submit_for_approval(
     item_id: str,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -190,7 +194,7 @@ def submit_for_approval(
     gw = execute_through_gateway(
         db,
         workspace_id=ctx.workspace.id,
-        agent_name="Dream Content Agent",
+        agent_name="Muse Content Agent",
         tool_name="publish_content",
         action_type="publish",
         channel=item.platform,
@@ -204,7 +208,8 @@ def submit_for_approval(
     return {"item": _serialize_content(item), "gateway_status": gw.status, "approval_id": gw.approval_id}
 
 
-@router.post("/items/{item_id}/publish")
+@router.post("/muse/items/{item_id}/publish")
+@router.post("/dream/items/{item_id}/publish", include_in_schema=False)
 def publish_content_item(
     item_id: str,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -218,7 +223,7 @@ def publish_content_item(
     gw = execute_through_gateway(
         db,
         workspace_id=ctx.workspace.id,
-        agent_name="Dream Content Agent",
+        agent_name="Muse Content Agent",
         tool_name="publish_content",
         action_type="publish",
         channel=item.platform,

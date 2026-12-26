@@ -32,7 +32,7 @@ def test_health_and_products(client: TestClient) -> None:
     data = p.json()
     assert len(data["products"]) == 7
     keys = {item["key"] for item in data["products"]}
-    assert keys == {"orbit", "lens", "dream", "lead_master", "store_manager", "engagement", "sentinel"}
+    assert keys == {"orbit", "clarity", "muse", "lead_master", "store_manager", "pulse", "sentinel"}
 
 
 def test_auth_lifecycle_and_logout_revocation(client: TestClient) -> None:

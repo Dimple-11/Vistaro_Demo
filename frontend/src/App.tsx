@@ -11,13 +11,13 @@ import { GoalDetailPage } from "./features/orbit/GoalDetailPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { SentinelPage } from "./features/sentinel/SentinelPage";
 import { MemoryPage } from "./features/memory/MemoryPage";
-import { LensPage } from "./features/lens/LensPage";
-import { DreamPage } from "./features/dream/DreamPage";
+import { ClarityPage } from "./features/clarity/ClarityPage";
+import { MusePage } from "./features/muse/MusePage";
 import { LeadMasterPage } from "./features/leads/LeadMasterPage";
 import { PublicLeadFormPage } from "./features/leads/PublicLeadFormPage";
 import { StoreManagerPage } from "./features/store/StoreManagerPage";
 import { PublicStorePage } from "./features/store/PublicStorePage";
-import { EngagementPage } from "./features/engagement/EngagementPage";
+import { PulsePage } from "./features/pulse/PulsePage";
 import { LandingPage } from "./features/landing/LandingPage";
 import { PilotMetricsPage } from "./features/pilot/PilotMetricsPage";
 import { VistaroDashboardPage } from "./features/dashboard/VistaroDashboardPage";
@@ -78,18 +78,18 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/app/lens"
+        path="/app/clarity"
         element={
           <ProtectedRoute>
-            <LensPage />
+            <ClarityPage />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/app/dream"
+        path="/app/muse"
         element={
           <ProtectedRoute>
-            <DreamPage />
+            <MusePage />
           </ProtectedRoute>
         }
       />
@@ -110,13 +110,16 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/app/engagement"
+        path="/app/pulse"
         element={
           <ProtectedRoute>
-            <EngagementPage />
+            <PulsePage />
           </ProtectedRoute>
         }
       />
+      <Route path="/app/lens" element={<Navigate to="/app/clarity" replace />} />
+      <Route path="/app/dream" element={<Navigate to="/app/muse" replace />} />
+      <Route path="/app/engagement" element={<Navigate to="/app/pulse" replace />} />
       <Route
         path="/app/sentinel"
         element={

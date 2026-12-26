@@ -32,10 +32,10 @@ flowchart TD
 ## 5-Minute Demo Script
 
 1. **Landing Page (`/`):** Introduce the problem and the 7 Vistaro products with their one-line motives.
-2. **Lens (`/app/lens`):** Run a Brand Audit, then open AI Visibility, run all 4 platforms, and click **Fix this gap →** to create a draft in Dream.
+2. **Clarity (`/app/clarity`):** Run a Brand Audit, then open AI Visibility, run all 4 platforms, and click **Fix this gap →** to create a draft in Muse.
 3. **Orbit (`/app/orbit`):** Enter *"Get 50 qualified leads this month"*, click **Generate Plan**, review the 6-step task graph, and click **Accept & Save Plan**.
-4. **Dream (`/app/dream`) & Sentinel (`/app/sentinel`):** Launch the campaign from Orbit Goal Detail, approve the queued post in Sentinel, and publish it.
+4. **Muse (`/app/muse`) & Sentinel (`/app/sentinel`):** Launch the campaign from Orbit Goal Detail, approve the queued post in Sentinel, and publish it.
 5. **Store Manager (`/app/store`) & Public Lead Form (`/lead-form/ashas-science-classroom`):** Ask the AI Support chat an order-status question (shows verification gate), ask an FAQ, and submit the public lead form.
 6. **Lead Master (`/app/leads`):** Show the scored lead, queue an email follow-up sequence (requires Sentinel approval), and demonstrate opt-out protection.
-7. **Engagement Tracking (`/app/engagement`):** Run a pre-post forecast, inspect the A/B experiment winner, and view the Weekly Business Ops Summary.
+7. **Pulse (`/app/pulse`):** Run a pre-post forecast, inspect the A/B experiment winner, and view the Weekly Business Ops Summary.
 8. **Audit Log & Pilot Metrics (`/app/sentinel`, `/app/pilot`):** Search the immutable audit log and show pilot baseline vs. targets (marked clearly as targets, not achieved results).

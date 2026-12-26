@@ -1,11 +1,11 @@
-from app.agents.dream_agent import generate_content_draft
+from app.agents.muse_agent import generate_content_draft
 from app.agents.lead_agent import draft_followup_sequence, score_lead
-from app.agents.lens_agent import audit_brand_content, suggest_buyer_questions
+from app.agents.clarity_agent import audit_brand_content, suggest_buyer_questions
 from app.integrations.adapters import social_publisher, whatsapp_adapter
 from app.integrations.visibility import CONSUMER_DISCLAIMER, run_visibility_platform
 
 
-def test_lens_brand_audit_scores_and_fixes() -> None:
+def test_clarity_brand_audit_scores_and_fixes() -> None:
     res = audit_brand_content(
         None,
         workspace_id=None,
@@ -22,7 +22,7 @@ def test_lens_brand_audit_scores_and_fixes() -> None:
     assert res["is_simulated"] is True
 
 
-def test_lens_ai_visibility_multi_sample_and_disclaimer() -> None:
+def test_clarity_ai_visibility_multi_sample_and_disclaimer() -> None:
     samples = run_visibility_platform(
         platform="chatgpt",
         question="Best Class 10 Science online classes in India?",

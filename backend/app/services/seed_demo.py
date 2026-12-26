@@ -169,7 +169,7 @@ def _seed() -> None:
         db.add(
             Approval(
                 workspace_id=ws.id,
-                agent_name="Dream Content Agent",
+                agent_name="Muse Content Agent",
                 tool_name="publish_content",
                 action_type="publish",
                 channel="instagram",
@@ -210,7 +210,7 @@ def _seed() -> None:
         comp = Competitor(workspace_id=ws.id, name="TopRank Academy", website="https://example.org", last_price_inr=3499)
         db.add(comp)
         db.flush()
-        db.add(CompetitorSnapshot(workspace_id=ws.id, competitor_id=comp.id, price_inr=3499, campaign_note="Board crash course promo", price_changed=True, dream_idea="Highlight live doubt solving vs pre-recorded crash courses."))
+        db.add(CompetitorSnapshot(workspace_id=ws.id, competitor_id=comp.id, price_inr=3499, campaign_note="Board crash course promo", price_changed=True, muse_idea="Highlight live doubt solving vs pre-recorded crash courses."))
 
         db.add(Invoice(workspace_id=ws.id, invoice_number="INV-DEMO01", customer_name="Sharma Family", customer_email="sharma@example.com", amount_inr=2999, due_date=now - timedelta(days=7), status="overdue"))
         db.add(FaqEntry(workspace_id=ws.id, question="What is the refund policy?", answer="Full refund within 7 days of enrolling, no questions asked.", is_approved=True))

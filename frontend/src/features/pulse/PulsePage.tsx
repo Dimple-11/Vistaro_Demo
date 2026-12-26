@@ -30,8 +30,8 @@ interface WeeklySummary {
   next_actions: string[];
 }
 
-export function EngagementPage() {
-  const eng = getProduct("engagement");
+export function PulsePage() {
+  const pulse = getProduct("pulse");
   const { currentWorkspace } = useAuth();
   const [forecast, setForecast] = useState<ForecastResult | null>(null);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
@@ -41,13 +41,13 @@ export function EngagementPage() {
   const loadData = async () => {
     try {
       const [exps, sum] = await Promise.all([
-        apiFetch<Experiment[]>("/api/engagement/experiments"),
+        apiFetch<Experiment[]>("/api/pulse/experiments"),
         apiFetch<WeeklySummary>("/api/ops/weekly-summary"),
       ]);
       setExperiments(exps);
       setSummary(sum);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load Engagement Tracking");
+      setError(err instanceof Error ? err.message : "Failed to load Pulse");
     }
   };
 
@@ -59,7 +59,7 @@ export function EngagementPage() {
     setError("");
     try {
       setForecast(
-        await apiFetch<ForecastResult>("/api/engagement/forecast", {
+        await apiFetch<ForecastResult>("/api/pulse/forecast", {
           method: "POST",
           body: JSON.stringify({ platform: "instagram" }),
         })
@@ -70,7 +70,7 @@ export function EngagementPage() {
   };
 
   return (
-    <Layout title={eng.name} motive={eng.motive} accentColor={eng.accentColor}>
+    <Layout title={pulse.name} motive={pulse.motive} accentColor={pulse.accentColor}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <p className="text-xs text-slate-500">Forecasts show ranges with confidence; experiments require sufficient sample size.</p>

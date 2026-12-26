@@ -58,7 +58,7 @@ def record_competitor_snapshot(
         price_changed = comp.last_price_inr is not None and float(comp.last_price_inr) != body.price_inr
         comp.last_price_inr = body.price_inr
 
-    dream_idea = (
+    muse_idea = (
         f"Highlight your live doubt-solving value compared to {comp.name}'s updated pricing (₹{body.price_inr})."
         if price_changed
         else f"Share student outcomes and transparent pricing alongside {comp.name}'s market position."
@@ -70,11 +70,17 @@ def record_competitor_snapshot(
         campaign_note=body.campaign_note,
         source_url=body.source_url,
         price_changed=price_changed,
-        dream_idea=dream_idea,
+        muse_idea=muse_idea,
     )
     db.add(snap)
     db.flush()
-    return {"competitor": comp.name, "price_inr": body.price_inr, "price_changed": price_changed, "dream_idea": dream_idea}
+    return {
+        "competitor": comp.name,
+        "price_inr": body.price_inr,
+        "price_changed": price_changed,
+        "muse_idea": muse_idea,
+        "dream_idea": muse_idea,
+    }
 
 
 @router.get("/competitors")
@@ -92,7 +98,13 @@ def list_competitors(
                 "name": c.name,
                 "last_price_inr": float(c.last_price_inr) if c.last_price_inr is not None else None,
                 "snapshots": [
-                    {"price_inr": float(s.price_inr) if s.price_inr is not None else None, "price_changed": s.price_changed, "dream_idea": s.dream_idea, "captured_at": s.captured_at.isoformat()}
+                    {
+                        "price_inr": float(s.price_inr) if s.price_inr is not None else None,
+                        "price_changed": s.price_changed,
+                        "muse_idea": s.muse_idea,
+                        "dream_idea": s.muse_idea,
+                        "captured_at": s.captured_at.isoformat(),
+                    }
                     for s in snaps
                 ],
             }

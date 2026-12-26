@@ -25,11 +25,11 @@ import { useTheme } from "../lib/theme";
 
 const PRODUCT_ICONS: Record<ProductConfig["key"], React.ComponentType<{ className?: string }>> = {
   orbit: Compass,
-  lens: Eye,
-  dream: Sparkles,
+  clarity: Eye,
+  muse: Sparkles,
   lead_master: Users,
   store_manager: ShoppingBag,
-  engagement: BarChart3,
+  pulse: BarChart3,
   sentinel: ShieldCheck,
 };
 

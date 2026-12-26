@@ -1,4 +1,4 @@
-"""Dream Content Agent — multilingual drafting (EN, HI, Hinglish) and brand check."""
+"""Muse Content Agent — multilingual drafting (EN, HI, Hinglish) and brand check."""
 from __future__ import annotations
 
 from typing import Any
@@ -27,7 +27,7 @@ def generate_content_draft(
         db=db,
         workspace_id=workspace_id,
         prompt=f"Create a {content_type} in {language} for {platform}. Brief: {brief}. Voice: {voice}",
-        system_prompt="You are Vistaro's Dream Content Agent.",
+        system_prompt="You are Vistaro's Muse Content Agent.",
         task="content_draft",
     )
 
@@ -53,7 +53,7 @@ def generate_content_draft(
         )
         variant_b = f"Stop guessing about {brief}. Learn step by step with real examples and reserve a free demo call."
 
-    # Simple Lens brand check
+    # Simple Clarity brand check
     lower_body = body.lower()
     score = 82
     for w in use_words:

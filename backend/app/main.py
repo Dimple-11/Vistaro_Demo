@@ -6,10 +6,10 @@ from slowapi.errors import RateLimitExceeded
 from app.api.auth import limiter, router as auth_router
 from app.api.billing import router as billing_router
 from app.api.dashboard import router as dashboard_router
-from app.api.dream import router as dream_router
-from app.api.engagement import router as engagement_router
+from app.api.muse import router as muse_router
+from app.api.pulse import router as pulse_router
 from app.api.leads import router as leads_router
-from app.api.lens import router as lens_router
+from app.api.clarity import router as clarity_router
 from app.api.memory import router as memory_router
 from app.api.ops import router as ops_router
 from app.api.orbit import router as orbit_router
@@ -57,10 +57,10 @@ app.include_router(workspaces_router, prefix="/api")
 app.include_router(sentinel_router, prefix="/api")
 app.include_router(memory_router, prefix="/api")
 app.include_router(orbit_router, prefix="/api")
-app.include_router(lens_router, prefix="/api")
-app.include_router(dream_router, prefix="/api")
+app.include_router(clarity_router, prefix="/api")
+app.include_router(muse_router, prefix="/api")
 app.include_router(leads_router, prefix="/api")
 app.include_router(store_router, prefix="/api")
-app.include_router(engagement_router, prefix="/api")
+app.include_router(pulse_router, prefix="/api")
 app.include_router(ops_router, prefix="/api")
 app.include_router(pilot_router, prefix="/api")

@@ -167,7 +167,7 @@ class CompetitorSnapshot(Base, UUIDPrimaryKeyMixin):
     campaign_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
     source_url: Mapped[str] = mapped_column(String(500), default="manual", nullable=False)
     price_changed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    dream_idea: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    muse_idea: Mapped[str] = mapped_column(Text, default="", nullable=False)
     captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 

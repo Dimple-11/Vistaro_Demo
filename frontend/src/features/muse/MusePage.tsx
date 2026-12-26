@@ -20,8 +20,8 @@ interface ContentItem {
   is_simulated: boolean;
 }
 
-export function DreamPage() {
-  const dream = getProduct("dream");
+export function MusePage() {
+  const muse = getProduct("muse");
   const { currentWorkspace } = useAuth();
   const [items, setItems] = useState<ContentItem[]>([]);
   const [title, setTitle] = useState("");
@@ -36,9 +36,9 @@ export function DreamPage() {
 
   const loadItems = async () => {
     try {
-      setItems(await apiFetch<ContentItem[]>("/api/dream/items"));
+      setItems(await apiFetch<ContentItem[]>("/api/muse/items"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load Dream content");
+      setError(err instanceof Error ? err.message : "Failed to load Muse content");
     }
   };
 
@@ -51,13 +51,13 @@ export function DreamPage() {
     setError("");
     setNotice("");
     try {
-      await apiFetch("/api/dream/generate", {
+      await apiFetch("/api/muse/generate", {
         method: "POST",
         body: JSON.stringify({ title, brief, language, content_type: contentType, platform }),
       });
       setTitle("");
       setBrief("");
-      setNotice("Draft created and brand-checked against Lens.");
+      setNotice("Draft created and brand-checked against Clarity.");
       await loadItems();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Generation failed");
@@ -67,7 +67,7 @@ export function DreamPage() {
   const handleSubmitReview = async (id: string) => {
     setError("");
     try {
-      await apiFetch(`/api/dream/items/${id}/submit-review`, { method: "POST" });
+      await apiFetch(`/api/muse/items/${id}/submit-review`, { method: "POST" });
       setNotice("Submitted to Sentinel Approval Inbox.");
       await loadItems();
     } catch (err) {
@@ -78,7 +78,7 @@ export function DreamPage() {
   const handlePublish = async (id: string) => {
     setError("");
     try {
-      await apiFetch(`/api/dream/items/${id}/publish`, { method: "POST" });
+      await apiFetch(`/api/muse/items/${id}/publish`, { method: "POST" });
       setNotice("Published (simulated) after Sentinel approval check.");
       await loadItems();
     } catch (err) {
@@ -87,7 +87,7 @@ export function DreamPage() {
   };
 
   return (
-    <Layout title={dream.name} motive={dream.motive} accentColor={dream.accentColor}>
+    <Layout title={muse.name} motive={muse.motive} accentColor={muse.accentColor}>
       <div className="space-y-6">
         {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
         {notice && <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800">{notice}</div>}
@@ -136,7 +136,7 @@ export function DreamPage() {
                   <div>
                     <h3 className="font-bold text-sm">{item.title}</h3>
                     <p className="text-xs text-slate-500 capitalize">
-                      {item.platform} · {item.language} · v{item.version} · Lens Score: {item.brand_check_score}/100
+                      {item.platform} · {item.language} · v{item.version} · Clarity Score: {item.brand_check_score}/100
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">

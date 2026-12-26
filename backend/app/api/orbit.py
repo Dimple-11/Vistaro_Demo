@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from app.agents.dream_agent import generate_content_draft
+from app.agents.muse_agent import generate_content_draft
 from app.api.deps import WorkspaceContext, require_permission
 from app.core.database import get_db
 from app.gateway.tools import compute_content_hash, execute_through_gateway, record_audit
@@ -244,7 +244,7 @@ def execute_goal_step(
         db.add(campaign)
         db.flush()
 
-    # Ensure at least one Dream draft linked to campaign (idempotent check)
+    # Ensure at least one Muse draft linked to campaign (idempotent check)
     content = db.query(ContentItem).filter(ContentItem.campaign_id == campaign.id).first()
     if not content:
         profile = (
@@ -301,7 +301,7 @@ def execute_goal_step(
         if t.status == "pending":
             if t.agent_name == "Sentinel":
                 t.status = "waiting_approval"
-            elif t.agent_name in ("Lens Brand Audit", "AI Visibility Agent", "Dream Content Agent"):
+            elif t.agent_name in ("Clarity Brand Audit", "AI Visibility Agent", "Muse Content Agent"):
                 t.status = "completed"
 
     goal.status = "active"

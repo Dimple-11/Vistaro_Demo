@@ -6,15 +6,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from app.agents.dream_agent import generate_content_draft
-from app.agents.lens_agent import audit_brand_content, suggest_buyer_questions
+from app.agents.muse_agent import generate_content_draft
+from app.agents.clarity_agent import audit_brand_content, suggest_buyer_questions
 from app.api.deps import WorkspaceContext, require_permission
 from app.core.database import get_db
 from app.gateway.tools import compute_content_hash, record_audit
 from app.integrations.visibility import CONSUMER_DISCLAIMER, run_visibility_platform
 from app.models.core_engine import BrandAudit, BrandMention, BrandProfile, ContentItem, VisibilityPrompt, VisibilityRun
 
-router = APIRouter(prefix="/lens", tags=["Lens"])
+router = APIRouter(tags=["Clarity"])
 
 
 class BrandProfileRequest(BaseModel):
@@ -52,7 +52,8 @@ class FixGapRequest(BaseModel):
     language: str = "en"
 
 
-@router.get("/brand-profile")
+@router.get("/clarity/brand-profile")
+@router.get("/lens/brand-profile", include_in_schema=False)
 def get_brand_profile(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -81,7 +82,8 @@ def get_brand_profile(
     }
 
 
-@router.post("/brand-profile", status_code=status.HTTP_201_CREATED)
+@router.post("/clarity/brand-profile", status_code=status.HTTP_201_CREATED)
+@router.post("/lens/brand-profile", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def save_brand_profile(
     body: BrandProfileRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -123,7 +125,8 @@ def save_brand_profile(
     return {"id": profile.id, "version": profile.version, "is_approved": profile.is_approved}
 
 
-@router.post("/audit", status_code=status.HTTP_201_CREATED)
+@router.post("/clarity/audit", status_code=status.HTTP_201_CREATED)
+@router.post("/lens/audit", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def run_brand_audit(
     body: BrandAuditRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -157,7 +160,7 @@ def run_brand_audit(
         db,
         workspace_id=ctx.workspace.id,
         actor_type="agent",
-        actor_id="Lens Brand Audit",
+        actor_id="Clarity Brand Audit",
         event_type="brand_audit.completed",
         resource_type="brand_audit",
         resource_id=audit.id,
@@ -171,7 +174,8 @@ def run_brand_audit(
     }
 
 
-@router.get("/audits")
+@router.get("/clarity/audits")
+@router.get("/lens/audits", include_in_schema=False)
 def list_audits(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -200,7 +204,8 @@ def list_audits(
     ]
 
 
-@router.get("/visibility/prompts")
+@router.get("/clarity/visibility/prompts")
+@router.get("/lens/visibility/prompts", include_in_schema=False)
 def list_visibility_prompts(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -223,7 +228,8 @@ def list_visibility_prompts(
     }
 
 
-@router.post("/visibility/prompts", status_code=status.HTTP_201_CREATED)
+@router.post("/clarity/visibility/prompts", status_code=status.HTTP_201_CREATED)
+@router.post("/lens/visibility/prompts", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def add_visibility_prompt(
     body: VisibilityPromptRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -235,7 +241,8 @@ def add_visibility_prompt(
     return {"id": p.id, "question": p.question, "category": p.category}
 
 
-@router.post("/visibility/run", status_code=status.HTTP_201_CREATED)
+@router.post("/clarity/visibility/run", status_code=status.HTTP_201_CREATED)
+@router.post("/lens/visibility/run", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def execute_visibility_run(
     body: RunVisibilityRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
@@ -322,7 +329,8 @@ def execute_visibility_run(
     return {"prompt": prompt.question, "disclaimer": CONSUMER_DISCLAIMER, "reports": reports}
 
 
-@router.get("/visibility/runs")
+@router.get("/clarity/visibility/runs")
+@router.get("/lens/visibility/runs", include_in_schema=False)
 def list_visibility_runs(
     ctx: WorkspaceContext = Depends(require_permission("workspace:read")),
     db: Session = Depends(get_db),
@@ -357,13 +365,14 @@ def list_visibility_runs(
     }
 
 
-@router.post("/visibility/fix-gap", status_code=status.HTTP_201_CREATED)
+@router.post("/clarity/visibility/fix-gap", status_code=status.HTTP_201_CREATED)
+@router.post("/lens/visibility/fix-gap", status_code=status.HTTP_201_CREATED, include_in_schema=False)
 def fix_visibility_gap(
     body: FixGapRequest,
     ctx: WorkspaceContext = Depends(require_permission("content:write")),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """One-click sends an AI visibility gap brief to Dream as a draft for approval."""
+    """One-click sends an AI visibility gap brief to Muse as a draft for approval."""
     profile = (
         db.query(BrandProfile)
         .filter(BrandProfile.workspace_id == ctx.workspace.id)
@@ -403,7 +412,7 @@ def fix_visibility_gap(
         workspace_id=ctx.workspace.id,
         actor_type="agent",
         actor_id="AI Visibility Agent",
-        event_type="visibility.gap_sent_to_dream",
+        event_type="visibility.gap_sent_to_muse",
         resource_type="content_item",
         resource_id=item.id,
         details={"platform": body.platform},

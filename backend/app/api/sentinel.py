@@ -25,13 +25,13 @@ router = APIRouter(prefix="/sentinel", tags=["Sentinel"])
 DEFAULT_AGENTS = [
     ("Autopilot Goal Agent", "orbit", "Turn one goal into finished, coordinated work.", ["plan_goal", "create_task", "read_memory"]),
     ("Business Ops Agent", "orbit", "Surface what needs attention before it costs money.", ["check_inventory", "draft_invoice", "send_payment_reminder"]),
-    ("Lens Brand Audit", "lens", "Keep the brand clear and consistent.", ["audit_brand", "read_brand_profile"]),
-    ("AI Visibility Agent", "lens", "Show whether AI assistants recommend the brand, and how to improve.", ["run_visibility_check", "create_dream_brief"]),
-    ("Competitor & Market Watch Agent", "lens", "Spot competitor moves early.", ["record_competitor_snapshot", "create_alert"]),
-    ("Dream Content Agent", "dream", "Produce regular, on-brand content quickly.", ["draft_content", "check_brand_voice", "publish_content"]),
+    ("Clarity Brand Audit", "clarity", "Keep the brand clear and consistent.", ["audit_brand", "read_brand_profile"]),
+    ("AI Visibility Agent", "clarity", "Show whether AI assistants recommend the brand, and how to improve.", ["run_visibility_check", "create_muse_brief"]),
+    ("Competitor & Market Watch Agent", "clarity", "Spot competitor moves early.", ["record_competitor_snapshot", "create_alert"]),
+    ("Muse Content Agent", "muse", "Produce regular, on-brand content quickly.", ["draft_content", "check_brand_voice", "publish_content"]),
     ("Lead Nurture Agent", "lead_master", "Follow up every lead on time.", ["score_lead", "send_email", "send_whatsapp", "book_call"]),
     ("Customer Support Agent", "store_manager", "Give buyers quick, consistent answers.", ["read_catalogue", "read_verified_order", "send_support_reply"]),
-    ("Predictive & Experiment Agent", "engagement", "Test and learn before and after posting.", ["forecast_reach", "launch_experiment"]),
+    ("Predictive & Experiment Agent", "pulse", "Test and learn before and after posting.", ["forecast_reach", "launch_experiment"]),
 ]
 
 

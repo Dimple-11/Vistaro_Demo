@@ -72,7 +72,7 @@ export function LandingPage() {
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm text-center space-y-3">
           <h2 className="text-xl font-bold">How One Connected Campaign Works</h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-            Goal → Autopilot Plan → Lens Brand &amp; AI Visibility → Dream Drafts → Engagement Forecast → Sentinel Approval →
+            Goal → Autopilot Plan → Clarity Brand &amp; AI Visibility → Muse Drafts → Pulse Forecast → Sentinel Approval →
             Publish / Send → Lead Master Capture &amp; Nurture → Store Manager Order → Orbit Report &amp; Next Step.
           </p>
         </section>
