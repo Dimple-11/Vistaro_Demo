@@ -62,6 +62,17 @@ from app.models.muse_foundation import (
     SocialConnection,
     WorkspaceInvite,
 )
+from app.models.muse_core import (
+    MuseAutopilotConfig,
+    MuseAutopilotRun,
+    MuseCmoMessage,
+    MuseContentComment,
+    MuseMediaAsset,
+    MuseOnboardingRun,
+    MuseSubBrand,
+    MuseVoiceProfile,
+    OAuthState,
+)
 
 __all__ = [
     "Base",
@@ -102,4 +113,13 @@ __all__ = [
     "SchedulerLock",
     "DomainEvent",
     "SocialConnection",
+    "MuseSubBrand",
+    "MuseVoiceProfile",
+    "MuseOnboardingRun",
+    "MuseCmoMessage",
+    "MuseAutopilotConfig",
+    "MuseAutopilotRun",
+    "MuseMediaAsset",
+    "MuseContentComment",
+    "OAuthState",
 ]

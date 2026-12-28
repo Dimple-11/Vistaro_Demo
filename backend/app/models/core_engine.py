@@ -124,6 +124,13 @@ class Campaign(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     channel: Mapped[str] = mapped_column(String(64), default="multi", nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="draft", nullable=False)
     tracking_code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    sub_brand_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    voice_profile_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    language: Mapped[str] = mapped_column(String(32), default="en", nullable=False)
+    post_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    grounding_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    grounding_urls: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
 
 
 class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -149,6 +156,19 @@ class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     voice_profile_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sub_brand_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    voice_profile_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    category: Mapped[str] = mapped_column(String(64), default="general", nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    reference_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    similarity_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    grounding_source: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    autopilot_config_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    social_connection_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), nullable=True)
+    external_post_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    forbidden_violations: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    media_asset_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 

@@ -10,6 +10,7 @@ from app.api.auth import limiter, router as auth_router
 from app.api.billing import router as billing_router
 from app.api.dashboard import router as dashboard_router
 from app.api.muse import router as muse_router
+from app.api.muse_phase2 import router as muse_phase2_router
 from app.api.muse_tools import router as muse_tools_router
 from app.api.pulse import router as pulse_router
 from app.api.leads import router as leads_router
@@ -79,6 +80,7 @@ app.include_router(memory_router, prefix="/api")
 app.include_router(orbit_router, prefix="/api")
 app.include_router(clarity_router, prefix="/api")
 app.include_router(muse_router, prefix="/api")
+app.include_router(muse_phase2_router, prefix="/api")
 app.include_router(muse_tools_router, prefix="/api")
 app.include_router(leads_router, prefix="/api")
 app.include_router(store_router, prefix="/api")

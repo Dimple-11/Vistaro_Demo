@@ -71,6 +71,27 @@ class Settings(BaseSettings):
     MUSE_JOB_MAX_ATTEMPTS: int = 3
     MUSE_SCHEDULER_TICK_SECONDS: int = 60
 
+    # Phase 2: Social OAuth & Publishing (LinkedIn & X)
+    LINKEDIN_CLIENT_ID: str = ""
+    LINKEDIN_CLIENT_SECRET: str = ""
+    LINKEDIN_REDIRECT_URI: str = ""
+    X_CLIENT_ID: str = ""
+    X_CLIENT_SECRET: str = ""
+    X_REDIRECT_URI: str = ""
+
+    # Phase 2: Stock & AI Images
+    PEXELS_API_KEY: str = ""
+    PIXABAY_API_KEY: str = ""
+    FAL_API_KEY: str = ""
+    FAL_WEBHOOK_SECRET: str = ""
+
+    # Safe URL fetcher limits
+    MUSE_FETCH_TIMEOUT_SECONDS: float = 10.0
+    MUSE_FETCH_MAX_BYTES: int = 2 * 1024 * 1024  # 2 MB
+    MUSE_FETCH_MAX_REDIRECTS: int = 3
+    MUSE_FETCH_MAX_CRAWL_PAGES: int = 5
+    MUSE_FETCH_ALLOW_PRIVATE_IN_TEST: bool = False
+
     # Email (Mailpit locally)
     SMTP_HOST: str = "localhost"
     SMTP_PORT: int = 1025
