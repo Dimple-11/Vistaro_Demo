@@ -7,6 +7,7 @@ export type MuseTab =
   | "autopilot"
   | "board"
   | "calendar"
+  | "video"
   | "connections";
 
 export interface ContentItem {

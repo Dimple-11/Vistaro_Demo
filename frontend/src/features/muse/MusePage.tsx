@@ -6,6 +6,7 @@ import { useAuth } from "../../lib/auth";
 import { BrandsTab, CmoPlanTab, OnboardingTab } from "./MuseCmoTabs";
 import { AutopilotTab, CampaignsTab, StudioTab } from "./MuseCreationTabs";
 import { CalendarTab, ConnectionsTab, ContentBoardTab } from "./MuseOperationsTabs";
+import { VideoTab } from "./MuseVideoTab";
 import { ContentItem, MuseTab, SubBrand } from "./types";
 
 const TABS: Array<{ key: MuseTab; label: string }> = [
@@ -13,6 +14,7 @@ const TABS: Array<{ key: MuseTab; label: string }> = [
   { key: "onboarding", label: "Onboarding" },
   { key: "brands", label: "Brands & Voice" },
   { key: "studio", label: "Studio" },
+  { key: "video", label: "Video" },
   { key: "campaigns", label: "Campaigns" },
   { key: "autopilot", label: "Autopilot" },
   { key: "board", label: "Content Board" },
@@ -75,6 +77,7 @@ export function MusePage() {
         {activeTab === "onboarding" && <OnboardingTab canWrite={canWrite} onSaved={loadCore} />}
         {activeTab === "brands" && <BrandsTab brands={brands} canWrite={canWrite} onRefresh={loadCore} />}
         {activeTab === "studio" && <StudioTab brands={brands} canWrite={canWrite} onCreated={loadCore} />}
+        {activeTab === "video" && <VideoTab canWrite={canWrite} onDistributed={loadCore} />}
         {activeTab === "campaigns" && <CampaignsTab canWrite={canWrite} onRefreshItems={loadCore} />}
         {activeTab === "autopilot" && <AutopilotTab canWrite={canWrite} onRefreshItems={loadCore} />}
         {activeTab === "board" && <ContentBoardTab items={items} canWrite={canWrite} onRefresh={loadCore} />}

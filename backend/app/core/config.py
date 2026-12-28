@@ -85,6 +85,11 @@ class Settings(BaseSettings):
     FAL_API_KEY: str = ""
     FAL_WEBHOOK_SECRET: str = ""
 
+    # Phase 3: External GPU Video Render Engine
+    MUSE_VIDEO_ENGINE_URL: str = ""
+    MUSE_VIDEO_ENGINE_API_KEY: str = ""
+    MUSE_VIDEO_ENGINE_WEBHOOK_SECRET: str = ""
+
     # Safe URL fetcher limits
     MUSE_FETCH_TIMEOUT_SECONDS: float = 10.0
     MUSE_FETCH_MAX_BYTES: int = 2 * 1024 * 1024  # 2 MB

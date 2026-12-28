@@ -25,7 +25,9 @@
 | **Publishing** | Meta (Facebook / Instagram) | Not available yet | Planned Phase 5 |
 | **Workspace Views** | Content Board (status filters, comments, failure reasons, retry) | Exists and works | Tabbed Muse UI |
 | **Workspace Views** | Content Calendar (month view, workspace timezone default IST) | Exists and works | `Asia/Kolkata` default, editable per workspace |
-| **Video** | Attention Wizard, AI Video (fal.ai), Clone a Reel | Missing | Planned Phase 3 |
+| **Video** | Attention Wizard (5-stage gated reel pipeline) | Exists and works (mock engine in dev) | Script → Audio → Scene → Reel → Distribution; `docs/muse/video-engine-contract.md`; Points hold/commit/refund; emits `video.render_completed` |
+| **Video** | AI Video (fal.ai Wan/Kling async clips) | Partial (simulated in demo; live needs `FAL_API_KEY`) | Async + webhook + polling fallback + Points hold/commit/refund |
+| **Video** | Clone a Reel (Clarity/Lens blueprint beats) | Exists and works (mock engine in dev) | Reuses beat structure only; fresh narration in brand voice |
 | **Growth Channels** | Voice memo, SEO Engine, Writer/WP, HN, Reddit, YouTube | Missing | Planned Phase 4 |
 | **Growth Channels** | Influencer Agent | Roadmap | Coming soon only |
 | **Workspace Views** | Analytics (metric sources), Activity, Library & PDF templates | Missing | Planned Phase 5 |

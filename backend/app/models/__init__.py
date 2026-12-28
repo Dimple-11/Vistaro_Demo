@@ -73,6 +73,11 @@ from app.models.muse_core import (
     MuseVoiceProfile,
     OAuthState,
 )
+from app.models.muse_video import (
+    MuseAiVideoClip,
+    MuseVideoProject,
+    MuseWebhookEvent,
+)
 
 __all__ = [
     "Base",
@@ -122,4 +127,7 @@ __all__ = [
     "MuseMediaAsset",
     "MuseContentComment",
     "OAuthState",
+    "MuseVideoProject",
+    "MuseAiVideoClip",
+    "MuseWebhookEvent",
 ]
