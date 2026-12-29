@@ -30,7 +30,7 @@ from app.models.muse_video import MuseAiVideoClip, MuseVideoProject, MuseWebhook
 from app.models.muse_growth import MuseGrowthDraft, MuseSeoArticle, MuseVoiceMemo, MuseYoutubeVideo
 from app.models.p1 import SocialMetric
 from app.gateway.tools import record_audit
-from app.services.points import credit_points, get_points_summary
+from app.services.points import get_points_summary, grant_points
 from app.services.safe_fetch import SafeFetchError, crawl_site_bounded
 
 router = APIRouter(tags=["Muse Phase 5"])
@@ -140,14 +140,18 @@ def muse_analytics_summary(
         .all()
     )
     source_counts = {"api": 0, "manual": 0, "simulated": 0}
-    totals = {"impressions": 0, "likes": 0, "comments": 0, "shares": 0}
+    totals = {"impressions": 0, "likes": 0, "comments": 0, "shares": 0, "reach": 0, "engagements": 0, "clicks": 0, "conversions": 0}
     for m in metrics:
         src = "simulated" if m.is_simulated else "api"
         source_counts[src] = source_counts.get(src, 0) + 1
-        totals["impressions"] += int(m.impressions or 0)
-        totals["likes"] += int(m.likes or 0)
-        totals["comments"] += int(m.comments or 0)
-        totals["shares"] += int(m.shares or 0)
+        totals["reach"] += int(m.reach or 0)
+        totals["engagements"] += int(m.engagements or 0)
+        totals["clicks"] += int(m.clicks or 0)
+        totals["conversions"] += int(m.conversions or 0)
+        # Backward-compat summary keys consumed by MuseInsightsTabs
+        totals["impressions"] += int(m.reach or 0)
+        totals["likes"] += int(m.engagements or 0)
+        totals["shares"] += int(m.clicks or 0)
 
     return {
         "pipeline_funnel": {k: int(v) for k, v in status_rows},
@@ -170,11 +174,11 @@ def record_manual_metric(
     row = SocialMetric(
         workspace_id=ctx.workspace.id,
         platform=body.channel.lower(),
-        metric_date=datetime.now(timezone.utc).date(),
-        impressions=body.impressions,
-        likes=body.engagement,
-        comments=0,
-        shares=body.clicks,
+        metric_date=datetime.now(timezone.utc),
+        reach=body.impressions,
+        engagements=body.engagement,
+        clicks=body.clicks,
+        conversions=0,
         is_simulated=False,
     )
     db.add(row)
@@ -183,8 +187,9 @@ def record_manual_metric(
         "id": row.id,
         "channel": row.platform,
         "metric_source": "manual",
-        "impressions": row.impressions,
-        "engagement": row.likes,
+        "impressions": row.reach,
+        "engagement": row.engagements,
+        "clicks": row.clicks,
     }
 
 
@@ -210,7 +215,7 @@ def list_muse_activity(
             "status": j.status,
             "attempts": j.attempts,
             "max_attempts": j.max_attempts,
-            "last_error": j.last_error,
+            "last_error": j.error_message,
             "created_at": j.created_at.isoformat(),
             "updated_at": j.updated_at.isoformat(),
         }
@@ -275,7 +280,7 @@ def billing_status(
         "payments_enabled": bool(settings.MUSE_PAYMENTS_ENABLED),
         "provider": settings.PAYMENT_PROVIDER,
         "plans": [p.__dict__ for p in PLANS.values()],
-        "points": get_points_summary(db, ctx.workspace.id),
+        "points": get_points_summary(db, ctx.workspace),
     }
 
 
@@ -321,13 +326,14 @@ async def razorpay_webhook(
         ws_id = payload.get("workspace_id")
         pts = int(payload.get("points_grant") or 0)
         if ws_id and pts > 0:
-            credit_points(
+            grant_points(
                 db,
                 workspace_id=ws_id,
                 amount=pts,
                 description=f"Razorpay payment grant ({event_id})",
                 reference_type="razorpay_webhook",
                 reference_id=event_id,
+                idempotency_key=f"rzp-{event_id}",
             )
         db.commit()
     return {"status": "accepted", "event_id": event_id}

@@ -45,7 +45,7 @@ from app.models.muse_growth import (
 )
 from app.services.brand_context import brand_context_provider
 from app.services.points import commit_hold, hold_points, refund_hold
-from app.services.voice_validator import find_forbidden_phrases
+from app.services.brand_validator import find_forbidden_phrases
 
 router = APIRouter(prefix="/muse/growth", tags=["Muse Growth Channels"])
 
@@ -177,13 +177,13 @@ async def upload_voice_memo(
             )
 
         out, resp = llm_gateway.generate_structured(
-            db,
+            db=db,
             workspace_id=ctx.workspace.id,
-            agent_name="muse",
             feature="voice_memo",
+            task="voice_memo",
             prompt=prompt,
-            schema=VoiceMemoOutput,
-            fallback_factory=_fallback,
+            response_model=VoiceMemoOutput,
+            demo_factory=_fallback,
         )
         commit_hold(db, workspace_id=ctx.workspace.id, hold_id=hold.hold_id)
     except Exception as exc:
@@ -320,13 +320,13 @@ def generate_seo_article(
         )
 
     out, resp = llm_gateway.generate_structured(
-        db,
+        db=db,
         workspace_id=ctx.workspace.id,
-        agent_name="muse",
         feature=f"seo_{body.article_type}",
+        task="seo_article",
         prompt=prompt,
-        schema=SeoArticleOutput,
-        fallback_factory=_fallback,
+        response_model=SeoArticleOutput,
+        demo_factory=_fallback,
     )
     faq_ld = build_faq_json_ld(out.faq_items)
     violations = find_forbidden_phrases(out.body_markdown, brand_ctx.forbidden_phrases)
@@ -561,13 +561,13 @@ def create_hacker_news_draft(
         )
 
     out, resp = llm_gateway.generate_structured(
-        db,
+        db=db,
         workspace_id=ctx.workspace.id,
-        agent_name="muse",
         feature="hacker_news_draft",
+        task="hacker_news_draft",
         prompt=prompt,
-        schema=GrowthDraftOutput,
-        fallback_factory=_fallback,
+        response_model=GrowthDraftOutput,
+        demo_factory=_fallback,
     )
     title = out.title if out.title.startswith(prefix) else f"{prefix} {out.title}"
     draft = MuseGrowthDraft(
@@ -650,13 +650,13 @@ def create_reddit_reply_draft(
         )
 
     out, resp = llm_gateway.generate_structured(
-        db,
+        db=db,
         workspace_id=ctx.workspace.id,
-        agent_name="muse",
         feature="reddit_reply_draft",
+        task="reddit_reply_draft",
         prompt=prompt,
-        schema=GrowthDraftOutput,
-        fallback_factory=_fallback,
+        response_model=GrowthDraftOutput,
+        demo_factory=_fallback,
     )
     draft = MuseGrowthDraft(
         workspace_id=ctx.workspace.id,
