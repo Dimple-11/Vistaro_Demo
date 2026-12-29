@@ -40,6 +40,18 @@ Fix the missing env vars in your secrets manager and redeploy.
 ```bash
 cd backend
 alembic upgrade head
-alembic downgrade -1   # rolls back 0009 cleanly
+alembic downgrade -1   # rolls back latest Muse migration cleanly
 alembic upgrade head
 ```
+
+## 6. DPDP Data Export & Deletion Requests
+
+- **Export:** `GET /api/muse/privacy/export` (admin only; never includes encrypted OAuth tokens or WordPress app passwords).
+- **Deletion:** `POST /api/muse/privacy/delete-request` logs an immutable `privacy.deletion_requested` event in `audit_events` for operator confirmation.
+
+## 7. Phase 4–5 Channel Flags & Backup Drill
+
+- Keep `MUSE_ENABLE_YOUTUBE_UPLOAD=false` (read-only tracking only).
+- Keep `MUSE_ENABLE_META=false` until Meta App Review completes.
+- Keep `MUSE_PAYMENTS_ENABLED=false` until Razorpay/Stripe test-mode sign-off.
+- See [launch-checklist.md](./launch-checklist.md) for the `pg_dump`/`pg_restore` drill commands.
