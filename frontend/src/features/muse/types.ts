@@ -9,6 +9,9 @@ export type MuseTab =
   | "calendar"
   | "video"
   | "growth"
+  | "analytics"
+  | "activity"
+  | "library"
   | "connections";
 
 export interface ContentItem {
