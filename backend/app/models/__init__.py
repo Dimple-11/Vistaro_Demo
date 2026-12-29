@@ -78,6 +78,13 @@ from app.models.muse_video import (
     MuseVideoProject,
     MuseWebhookEvent,
 )
+from app.models.muse_growth import (
+    MuseGrowthDraft,
+    MuseSeoArticle,
+    MuseVoiceMemo,
+    MuseWordpressConnection,
+    MuseYoutubeVideo,
+)
 
 __all__ = [
     "Base",
@@ -130,4 +137,9 @@ __all__ = [
     "MuseVideoProject",
     "MuseAiVideoClip",
     "MuseWebhookEvent",
+    "MuseVoiceMemo",
+    "MuseWordpressConnection",
+    "MuseSeoArticle",
+    "MuseGrowthDraft",
+    "MuseYoutubeVideo",
 ]

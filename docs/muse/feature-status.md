@@ -1,7 +1,7 @@
 # Vistaro Muse — Feature Status (Honest Tracker)
 
 > Updated at the end of every phase. Status reflects **actual verified capability**, not merely UI presence.
-> **Current:** Phase 2 Core Content & Publishing built on branch `muse/phase-2-core-content`.
+> **Current:** Phase 4 Growth Channels built on branch `muse/phase-4-growth-channels`.
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
@@ -28,8 +28,13 @@
 | **Video** | Attention Wizard (5-stage gated reel pipeline) | Exists and works (mock engine in dev) | Script → Audio → Scene → Reel → Distribution; `docs/muse/video-engine-contract.md`; Points hold/commit/refund; emits `video.render_completed` |
 | **Video** | AI Video (fal.ai Wan/Kling async clips) | Partial (simulated in demo; live needs `FAL_API_KEY`) | Async + webhook + polling fallback + Points hold/commit/refund |
 | **Video** | Clone a Reel (Clarity/Lens blueprint beats) | Exists and works (mock engine in dev) | Reuses beat structure only; fresh narration in brand voice |
-| **Growth Channels** | Voice memo, SEO Engine, Writer/WP, HN, Reddit, YouTube | Missing | Planned Phase 4 |
-| **Growth Channels** | Influencer Agent | Roadmap | Coming soon only |
+| **Growth Channels** | Train Your AI Voice (audio memo → Whisper → LinkedIn/X + pillars) | Partial (demo mock until `OPENAI_API_KEY` set) | Honestly labeled: transcribes ideas, does **not** train a custom voice model; Points hold/commit/refund |
+| **Growth Channels** | SEO Engine (`alternatives`, `cost_guide` + FAQPage JSON-LD + internal links) | Exists and works (simulated LLM in demo) | Validated `FAQPage` JSON-LD schema |
+| **Growth Channels** | Writer Agent + WordPress REST (draft/publish via Sentinel) | Partial (unverified against live WP) | Encrypted app password (AES-256-GCM) + SSRF check + Sentinel `publish_wordpress` approval |
+| **Growth Channels** | Hacker News Agent (Show HN / Ask HN drafts) | Exists and works | Draft-only; **never** auto-submits |
+| **Growth Channels** | Reddit Agent (search, rank, reply draft w/ disclosure) | Partial (demo mock until `REDDIT_CLIENT_ID`/`SECRET` set) | Manual post only; appends affiliation disclosure by default |
+| **Growth Channels** | YouTube Agent (read-only Data API stats) | Partial (demo mock until `YOUTUBE_API_KEY` set) | Upload strictly OFF (`MUSE_ENABLE_YOUTUBE_UPLOAD=false`) |
+| **Growth Channels** | Influencer Agent | Roadmap | Honest "Coming soon" card only |
 | **Workspace Views** | Analytics (metric sources), Activity, Library & PDF templates | Missing | Planned Phase 5 |
 | **Public & Billing** | Token invites, Points ledger (`hold/commit/refund`), plan limits | Exists and works | Payments disabled (`MUSE_PAYMENTS_ENABLED=false`) until Phase 5 sign-off |
 | **Public & Billing** | Public `/llms` generator & Google sign-in | Missing | Planned Phase 5 |

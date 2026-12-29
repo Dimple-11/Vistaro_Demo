@@ -8,6 +8,7 @@ export type MuseTab =
   | "board"
   | "calendar"
   | "video"
+  | "growth"
   | "connections";
 
 export interface ContentItem {
