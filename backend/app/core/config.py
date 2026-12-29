@@ -90,6 +90,27 @@ class Settings(BaseSettings):
     MUSE_VIDEO_ENGINE_API_KEY: str = ""
     MUSE_VIDEO_ENGINE_WEBHOOK_SECRET: str = ""
 
+    # Phase 4: Growth Channels
+    REDDIT_CLIENT_ID: str = ""
+    REDDIT_CLIENT_SECRET: str = ""
+    REDDIT_USER_AGENT: str = "VistaroMuse/1.0 (+https://vistaro.ai)"
+    YOUTUBE_API_KEY: str = ""
+    PAGESPEED_API_KEY: str = ""
+
+    # Phase 5: Meta Publishing & Payments (feature-flagged)
+    META_APP_ID: str = ""
+    META_APP_SECRET: str = ""
+    META_REDIRECT_URI: str = ""
+    PAYMENT_PROVIDER: str = "razorpay"  # razorpay | stripe
+    RAZORPAY_KEY_ID: str = ""
+    RAZORPAY_KEY_SECRET: str = ""
+    RAZORPAY_WEBHOOK_SECRET: str = ""
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    GOOGLE_OAUTH_CLIENT_ID: str = ""
+    GOOGLE_OAUTH_CLIENT_SECRET: str = ""
+    GOOGLE_OAUTH_REDIRECT_URI: str = ""
+
     # Safe URL fetcher limits
     MUSE_FETCH_TIMEOUT_SECONDS: float = 10.0
     MUSE_FETCH_MAX_BYTES: int = 2 * 1024 * 1024  # 2 MB
