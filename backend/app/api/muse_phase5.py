@@ -27,7 +27,9 @@ from app.integrations.payments import verify_razorpay_signature, verify_stripe_s
 from app.models.core_engine import ContentItem
 from app.models.muse_foundation import MuseJob
 from app.models.muse_video import MuseAiVideoClip, MuseVideoProject, MuseWebhookEvent
+from app.models.muse_growth import MuseGrowthDraft, MuseSeoArticle, MuseVoiceMemo, MuseYoutubeVideo
 from app.models.p1 import SocialMetric
+from app.gateway.tools import record_audit
 from app.services.points import credit_points, get_points_summary
 from app.services.safe_fetch import SafeFetchError, crawl_site_bounded
 
@@ -351,3 +353,66 @@ async def stripe_webhook(
         db.add(MuseWebhookEvent(provider="stripe", event_id=event_id, payload=payload))
         db.commit()
     return {"status": "accepted", "event_id": event_id}
+
+
+# ---------------------------------------------------------------------------
+# 6. DPDP / Privacy: Workspace Data Export & Deletion Request
+# ---------------------------------------------------------------------------
+
+@router.get("/muse/privacy/export")
+def export_workspace_muse_data(
+    ctx: WorkspaceContext = Depends(require_permission("workspace:admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Export workspace-scoped Muse content & growth records (never exports encrypted tokens)."""
+    ws_id = ctx.workspace.id
+    items = db.query(ContentItem).filter(ContentItem.workspace_id == ws_id).all()
+    articles = db.query(MuseSeoArticle).filter(MuseSeoArticle.workspace_id == ws_id).all()
+    memos = db.query(MuseVoiceMemo).filter(MuseVoiceMemo.workspace_id == ws_id).all()
+    drafts = db.query(MuseGrowthDraft).filter(MuseGrowthDraft.workspace_id == ws_id).all()
+    yt = db.query(MuseYoutubeVideo).filter(MuseYoutubeVideo.workspace_id == ws_id).all()
+
+    record_audit(
+        db,
+        workspace_id=ws_id,
+        actor_type="user",
+        actor_id=ctx.user.id,
+        event_type="privacy.export_requested",
+        resource_type="workspace",
+        resource_id=ws_id,
+        details={"counts": {"content_items": len(items), "seo_articles": len(articles), "voice_memos": len(memos)}},
+    )
+    return {
+        "workspace_id": ws_id,
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "content_items": [{"id": i.id, "title": i.title, "platform": i.platform, "status": i.status, "body": i.body} for i in items],
+        "seo_articles": [{"id": a.id, "title": a.title, "article_type": a.article_type, "slug": a.slug, "status": a.status} for a in articles],
+        "voice_memos": [{"id": m.id, "title": m.title, "transcript": m.transcript, "content_pillars": m.content_pillars} for m in memos],
+        "growth_drafts": [{"id": d.id, "channel": d.channel, "title": d.title, "status": d.status} for d in drafts],
+        "youtube_videos": [{"video_id": v.video_id, "title": v.title, "metric_source": v.metric_source} for v in yt],
+        "note": "Encrypted OAuth tokens and WordPress app passwords are excluded from exports for security.",
+    }
+
+
+@router.post("/muse/privacy/delete-request")
+def request_workspace_deletion(
+    ctx: WorkspaceContext = Depends(require_permission("workspace:admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Queue a human-reviewed DPDP deletion request and record an immutable audit event."""
+    record_audit(
+        db,
+        workspace_id=ctx.workspace.id,
+        actor_type="user",
+        actor_id=ctx.user.id,
+        event_type="privacy.deletion_requested",
+        resource_type="workspace",
+        resource_id=ctx.workspace.id,
+        details={"note": "Requires operator confirmation before hard cascade delete."},
+    )
+    return {
+        "status": "deletion_request_logged",
+        "workspace_id": ctx.workspace.id,
+        "note": "Audit event recorded. Operator confirmation is required before deleting tenant data.",
+    }
+

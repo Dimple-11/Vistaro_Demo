@@ -1,7 +1,7 @@
 # Vistaro Muse — Feature Status (Honest Tracker)
 
 > Updated at the end of every phase. Status reflects **actual verified capability**, not merely UI presence.
-> **Current:** Phase 5 Meta, Analytics, Activity, Library, Billing & `/llms` built on branch `muse/phase-5-meta-billing`.
+> **Current:** Phase 6 Hardening & Launch Readiness complete on branch `muse/phase-6-hardening` (stacked cleanly on Phases 0–5).
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
@@ -39,3 +39,4 @@
 | **Public & Billing** | Token invites, Points ledger (`hold/commit/refund`), plan limits, Razorpay/Stripe webhooks | Exists and works (payments OFF) | `MUSE_PAYMENTS_ENABLED=false`; HMAC webhook verification + idempotency ledger ready for test sign-off |
 | **Public & Billing** | Public `/llms` generator | Exists and works | No-signup `/llms` route; SSRF-safe, rate-limited (10/min), cached (5 min TTL) |
 | **Public & Billing** | Google sign-in | Setup required | Env placeholders in `.env.example`; OAuth credentials needed |
+| **Hardening & Privacy** | DPDP export/deletion request hooks & launch checklist | Exists and works | `GET /api/muse/privacy/export`, `POST /api/muse/privacy/delete-request`, `docs/muse/launch-checklist.md` |
