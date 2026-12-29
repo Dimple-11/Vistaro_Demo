@@ -13,6 +13,7 @@ import { SentinelPage } from "./features/sentinel/SentinelPage";
 import { MemoryPage } from "./features/memory/MemoryPage";
 import { ClarityPage } from "./features/clarity/ClarityPage";
 import { MusePage } from "./features/muse/MusePage";
+import { LlmsGeneratorPage } from "./features/muse/LlmsGeneratorPage";
 import { LeadMasterPage } from "./features/leads/LeadMasterPage";
 import { PublicLeadFormPage } from "./features/leads/PublicLeadFormPage";
 import { StoreManagerPage } from "./features/store/StoreManagerPage";
@@ -45,6 +46,7 @@ export function AppRoutes() {
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/lead-form/:workspaceSlug" element={<PublicLeadFormPage />} />
       <Route path="/store/:workspaceSlug" element={<PublicStorePage />} />
+      <Route path="/llms" element={<LlmsGeneratorPage />} />
       <Route
         path="/app/dashboard"
         element={

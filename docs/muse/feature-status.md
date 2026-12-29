@@ -1,7 +1,7 @@
 # Vistaro Muse — Feature Status (Honest Tracker)
 
 > Updated at the end of every phase. Status reflects **actual verified capability**, not merely UI presence.
-> **Current:** Phase 4 Growth Channels built on branch `muse/phase-4-growth-channels`.
+> **Current:** Phase 5 Meta, Analytics, Activity, Library, Billing & `/llms` built on branch `muse/phase-5-meta-billing`.
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | **Post Studio** | AI images (fal.ai Flux/Seedream/Nano Banana) | Partial (simulated in demo; live needs `FAL_API_KEY`) | Uses atomic Points `hold -> commit -> refund` |
 | **Publishing** | Approval workflow, status sync, schedule/cancel/retry lifecycle | Exists and works | Full `draft → in_review → approved → scheduled → posted` + `failed`/`cancelled` |
 | **Publishing** | LinkedIn (member + org URN) & X OAuth 2.0 PKCE + unified dispatcher | Partial (needs real OAuth credentials) | Code wired end-to-end w/ AES-GCM + unified Celery dispatcher; UI shows **Setup required** (or simulated demo connect) until keys provided |
-| **Publishing** | Meta (Facebook / Instagram) | Not available yet | Planned Phase 5 |
+| **Publishing** | Meta (Facebook / Instagram) | Partial (feature-flagged OFF pending App Review) | Wired via unified dispatcher + OAuth URL builder; keep `MUSE_ENABLE_META=false` until `META_APP_ID`/`SECRET` & Meta App Review complete |
 | **Workspace Views** | Content Board (status filters, comments, failure reasons, retry) | Exists and works | Tabbed Muse UI |
 | **Workspace Views** | Content Calendar (month view, workspace timezone default IST) | Exists and works | `Asia/Kolkata` default, editable per workspace |
 | **Video** | Attention Wizard (5-stage gated reel pipeline) | Exists and works (mock engine in dev) | Script → Audio → Scene → Reel → Distribution; `docs/muse/video-engine-contract.md`; Points hold/commit/refund; emits `video.render_completed` |
@@ -35,6 +35,7 @@
 | **Growth Channels** | Reddit Agent (search, rank, reply draft w/ disclosure) | Partial (demo mock until `REDDIT_CLIENT_ID`/`SECRET` set) | Manual post only; appends affiliation disclosure by default |
 | **Growth Channels** | YouTube Agent (read-only Data API stats) | Partial (demo mock until `YOUTUBE_API_KEY` set) | Upload strictly OFF (`MUSE_ENABLE_YOUTUBE_UPLOAD=false`) |
 | **Growth Channels** | Influencer Agent | Roadmap | Honest "Coming soon" card only |
-| **Workspace Views** | Analytics (metric sources), Activity, Library & PDF templates | Missing | Planned Phase 5 |
-| **Public & Billing** | Token invites, Points ledger (`hold/commit/refund`), plan limits | Exists and works | Payments disabled (`MUSE_PAYMENTS_ENABLED=false`) until Phase 5 sign-off |
-| **Public & Billing** | Public `/llms` generator & Google sign-in | Missing | Planned Phase 5 |
+| **Workspace Views** | Analytics (metric sources), Activity, Library & PDF templates | Exists and works | Explicit `api`/`manual`/`simulated` source counts, manual entry fallback, Clarity GEO link, `muse_jobs` Activity, 3 PDF templates |
+| **Public & Billing** | Token invites, Points ledger (`hold/commit/refund`), plan limits, Razorpay/Stripe webhooks | Exists and works (payments OFF) | `MUSE_PAYMENTS_ENABLED=false`; HMAC webhook verification + idempotency ledger ready for test sign-off |
+| **Public & Billing** | Public `/llms` generator | Exists and works | No-signup `/llms` route; SSRF-safe, rate-limited (10/min), cached (5 min TTL) |
+| **Public & Billing** | Google sign-in | Setup required | Env placeholders in `.env.example`; OAuth credentials needed |

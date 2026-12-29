@@ -47,9 +47,17 @@ def get_platform_config_status() -> list[dict[str, Any]]:
         ("X_REDIRECT_URI", settings.X_REDIRECT_URI),
     ) if not v]
     meta_missing = [k for k, v in (
-        ("META_APP_ID", ""),
-        ("META_APP_SECRET", ""),
+        ("META_APP_ID", settings.META_APP_ID),
+        ("META_APP_SECRET", settings.META_APP_SECRET),
+        ("META_REDIRECT_URI", settings.META_REDIRECT_URI),
     ) if not v]
+
+    meta_ready = settings.MUSE_ENABLE_META and len(meta_missing) == 0
+    meta_mode = (
+        "live"
+        if meta_ready
+        else ("setup_required" if settings.MUSE_ENABLE_META else "not_available_yet")
+    )
 
     li_scopes = ["openid", "profile", "w_member_social"]
     if settings.MUSE_ENABLE_LINKEDIN_ORG:
@@ -74,11 +82,11 @@ def get_platform_config_status() -> list[dict[str, Any]]:
         ),
         SocialPlatformConfigStatus(
             platform="meta",
-            configured=False,
+            configured=meta_ready,
             supports_org_posting=True,
-            mode="not_available_yet",
+            mode=meta_mode,
             missing_env=meta_missing,
-            scopes=["pages_manage_posts", "instagram_content_publish"],
+            scopes=["pages_manage_posts", "pages_read_engagement", "instagram_basic", "instagram_content_publish"],
         ),
     ]
     return [i.__dict__ for i in items]
@@ -130,7 +138,22 @@ def build_oauth_authorize_url(
         }
         return f"https://twitter.com/i/oauth2/authorize?{urlencode(params)}", scopes, settings.X_REDIRECT_URI
 
-    raise SocialPublishError(f"OAuth for platform '{platform}' is not available in Phase 2.")
+    if platform == "meta":
+        if not settings.MUSE_ENABLE_META:
+            raise SocialPublishError("Meta publishing is disabled (set MUSE_ENABLE_META=true after App Review).")
+        if not settings.META_APP_ID or not settings.META_REDIRECT_URI:
+            raise SocialPublishError("Meta OAuth is not configured (set META_APP_ID and META_REDIRECT_URI).")
+        scopes = ["pages_manage_posts", "pages_read_engagement", "instagram_basic", "instagram_content_publish"]
+        params = {
+            "client_id": settings.META_APP_ID,
+            "redirect_uri": settings.META_REDIRECT_URI,
+            "state": state,
+            "scope": ",".join(scopes),
+            "response_type": "code",
+        }
+        return f"https://www.facebook.com/v20.0/dialog/oauth?{urlencode(params)}", scopes, settings.META_REDIRECT_URI
+
+    raise SocialPublishError(f"OAuth for platform '{platform}' is not supported.")
 
 
 def exchange_oauth_code(
@@ -351,6 +374,38 @@ def publish_to_x(conn: SocialConnection, *, text: str) -> dict[str, Any]:
         }
 
 
+def publish_to_meta(conn: SocialConnection, *, text: str, platform: str = "facebook") -> dict[str, Any]:
+    if not settings.MUSE_ENABLE_META:
+        raise SocialPublishError("Meta publishing is disabled (MUSE_ENABLE_META=false). Pending App Review.")
+    if conn.is_simulated:
+        post_id = hashlib.sha1(f"meta:{platform}:{conn.account_id}:{text}".encode("utf-8")).hexdigest()[:12]
+        return {
+            "platform": platform,
+            "external_post_id": f"sim-meta-{post_id}",
+            "status": "published",
+            "is_simulated": True,
+        }
+    access_token = decrypt_token(conn.access_token_encrypted, aad=conn.workspace_id)
+    with httpx.Client(timeout=20.0) as client:
+        resp = client.post(
+            f"https://graph.facebook.com/v20.0/{conn.account_id}/feed",
+            data={"message": text, "access_token": access_token},
+        )
+        if resp.status_code == 401:
+            conn.status = "reconnect_required"
+            conn.last_error = "Meta token rejected (401). Please reconnect."
+            raise SocialPublishError(conn.last_error)
+        if resp.status_code >= 400:
+            raise SocialPublishError(f"Meta Graph API error {resp.status_code}: {resp.text[:300]}")
+        data = resp.json()
+        return {
+            "platform": platform,
+            "external_post_id": data.get("id", ""),
+            "status": "published",
+            "is_simulated": False,
+        }
+
+
 def dispatch_social_publish(
     *,
     platform: str,
@@ -370,7 +425,9 @@ def dispatch_social_publish(
             return publish_to_linkedin(connection, text=body, title=title)
         if norm in ("x", "twitter"):
             return publish_to_x(connection, text=body)
-        raise SocialPublishError(f"Automated publishing for '{platform}' is not enabled yet (Phase 5).")
+        if norm in ("facebook", "instagram", "meta"):
+            return publish_to_meta(connection, text=body, platform=norm)
+        raise SocialPublishError(f"Automated publishing for '{platform}' is not supported.")
 
     if not settings.DEMO_MODE:
         raise SocialPublishError(f"No connected {platform} account. Connect an account in Social Connections first.")

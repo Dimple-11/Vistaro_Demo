@@ -8,6 +8,7 @@ import { AutopilotTab, CampaignsTab, StudioTab } from "./MuseCreationTabs";
 import { CalendarTab, ConnectionsTab, ContentBoardTab } from "./MuseOperationsTabs";
 import { VideoTab } from "./MuseVideoTab";
 import { GrowthChannelsTab } from "./MuseGrowthTab";
+import { ActivityTab, AnalyticsTab, LibraryTab } from "./MuseInsightsTabs";
 import { ContentItem, MuseTab, SubBrand } from "./types";
 
 const TABS: Array<{ key: MuseTab; label: string }> = [
@@ -21,6 +22,9 @@ const TABS: Array<{ key: MuseTab; label: string }> = [
   { key: "autopilot", label: "Autopilot" },
   { key: "board", label: "Content Board" },
   { key: "calendar", label: "Calendar" },
+  { key: "analytics", label: "Analytics" },
+  { key: "activity", label: "Activity" },
+  { key: "library", label: "Library" },
   { key: "connections", label: "Connections" },
 ];
 
@@ -85,6 +89,9 @@ export function MusePage() {
         {activeTab === "autopilot" && <AutopilotTab canWrite={canWrite} onRefreshItems={loadCore} />}
         {activeTab === "board" && <ContentBoardTab items={items} canWrite={canWrite} onRefresh={loadCore} />}
         {activeTab === "calendar" && <CalendarTab canWrite={canWrite} />}
+        {activeTab === "analytics" && <AnalyticsTab canWrite={canWrite} />}
+        {activeTab === "activity" && <ActivityTab />}
+        {activeTab === "library" && <LibraryTab />}
         {activeTab === "connections" && <ConnectionsTab canWrite={canWrite} />}
       </div>
     </Layout>
